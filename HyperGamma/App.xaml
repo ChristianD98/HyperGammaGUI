@@ -1,0 +1,27 @@
+﻿<Application x:Class="HyperGamma.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:HyperGamma"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <local:SliderConverter x:Key="SliderConverter"/>
+        <Color x:Key="ButtonNormalColor">#3E3E42</Color>
+        <Color x:Key="ButtonBorderColor">#1E1E1E</Color>
+        <Color x:Key="ButtonHoverColor">#66007ACC</Color>
+        <Color x:Key="ButtonHoverBorderColor">#80C6FF</Color>
+
+        <SolidColorBrush x:Key="ButtonNormalBackground" Color="{StaticResource ButtonNormalColor}"/>
+        <SolidColorBrush x:Key="ButtonNormalBorder" Color="{StaticResource ButtonBorderColor}"/>
+        <SolidColorBrush x:Key="ButtonHoverBackground" Color="{StaticResource ButtonHoverColor}"/>
+        <SolidColorBrush x:Key="ButtonHoverBorder" Color="{StaticResource ButtonHoverBorderColor}"/>
+
+        <SolidColorBrush x:Key="StopButtonBackground" Color="Red"/>
+        <SolidColorBrush x:Key="StopButtonBorder" Color="#FF0000"/>
+        <SolidColorBrush x:Key="StopButtonHoverBackground" Color="#66FF0000"/>
+        <SolidColorBrush x:Key="StopButtonHoverBorder" Color="#FF0000"/>
+
+    </Application.Resources>
+
+</Application>
+
+    
