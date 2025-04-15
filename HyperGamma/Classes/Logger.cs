@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace HyperGamma.Classes
 {
@@ -13,17 +12,20 @@ namespace HyperGamma.Classes
         private string filePath;
         private string separator;
         private Dictionary<string, List<double>> dataStorage;
+        public string filename;
 
-        public Logger(string filename = "log.csv")
+        public Logger()
         {
-            string directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logs");
+            string projectRoot = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName;
+            string directory = Path.Combine(projectRoot, "Logs");
             if (!Directory.Exists(directory))
             {
                 Directory.CreateDirectory(directory);
             }
 
             string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
-            filePath = Path.Combine(directory, $"log_{timestamp}.csv");
+            filename = $"log_{timestamp}.csv";
+            filePath = Path.Combine(directory, filename);
 
             CultureInfo culture = CultureInfo.CurrentCulture;
             separator = (culture.TwoLetterISOLanguageName == "fr") ? ";" : ",";
@@ -35,17 +37,17 @@ namespace HyperGamma.Classes
         {
             if (!File.Exists(filePath))
             {
-                File.WriteAllText(filePath, "Timestamp"); // On démarre avec juste la colonne "Timestamp"
+                WriteLineToFile("Timestamp", true); // Écrit l'en-tête avec BOM
             }
+
             if (!dataStorage.ContainsKey(dataType))
             {
                 dataStorage[dataType] = new List<double>();
 
-                // Ajouter la nouvelle colonne dans le fichier si elle n'existe pas
+                // Ajouter la nouvelle colonne dans l'en-tête
                 string[] lines = File.ReadAllLines(filePath);
                 lines[0] += separator + dataType;
-
-                File.WriteAllText(filePath, string.Join("\n", lines));
+                WriteAllLinesToFile(lines); // Réécriture complète avec BOM
             }
 
             dataStorage[dataType].Add(value);
@@ -59,11 +61,33 @@ namespace HyperGamma.Classes
             foreach (var key in dataStorage.Keys)
             {
                 logEntry += separator + (dataStorage[key].Count > 0 ? dataStorage[key][0].ToString() : "");
-                dataStorage[key].RemoveAt(0); // On enlève la valeur enregistrée
+                if (dataStorage[key].Count > 0)
+                    dataStorage[key].RemoveAt(0);
             }
 
-            File.AppendAllText(filePath, "\n" + logEntry);
+            WriteLineToFile(logEntry);
+        }
+
+        private void WriteLineToFile(string line, bool withBom = false)
+        {
+            var encoding = new UTF8Encoding(withBom);
+            using (var stream = new FileStream(filePath, withBom ? FileMode.Create : FileMode.Append, FileAccess.Write))
+            using (var writer = new StreamWriter(stream, encoding))
+            {
+                writer.WriteLine(line);
+            }
+        }
+
+        private void WriteAllLinesToFile(string[] lines)
+        {
+            var encoding = new UTF8Encoding(true); // always with BOM
+            using (var writer = new StreamWriter(filePath, false, encoding))
+            {
+                foreach (var line in lines)
+                {
+                    writer.WriteLine(line);
+                }
+            }
         }
     }
-
 }

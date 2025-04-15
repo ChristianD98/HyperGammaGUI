@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-C:\Users\christia.doimo\Documents\GitHub\HyperGamma\HyperGamma\obj\Debug\
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\obj\Debug\
 HyperGamma
 none
 false
 DEBUG;TRACE
-C:\Users\christia.doimo\Documents\GitHub\HyperGamma\HyperGamma\App.xaml
-2-1838995227
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\App.xaml
+450814725
 
 9193570436
-161515011230
-MainWindow.xaml;ledControl.xaml;
+16-743800811
+MainWindow.xaml;ledControl.xaml;Styles\DarkTheme.xaml;Styles\LightTheme.xaml;
 
 False
 

@@ -5,11 +5,16 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:HyperGamma"
              mc:Ignorable="d" 
-             Width="50" Height="50">
+             Width="20" Height="20">
+
+    <UserControl.Resources>
+        <local:PercentageConverter x:Key="PercentageConverter" />
+    </UserControl.Resources>
 
     <Grid>
-        <!-- Effet lumineux externe -->
-        <Ellipse Width="40" Height="40">
+        <!-- Lueur externe -->
+        <Ellipse Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PercentageConverter}, ConverterParameter=0.8}"
+             Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PercentageConverter}, ConverterParameter=0.8}">
             <Ellipse.Fill>
                 <RadialGradientBrush>
                     <GradientStop Color="Transparent" Offset="0"/>
@@ -20,18 +25,24 @@
         </Ellipse>
 
         <!-- LED principale -->
-        <Ellipse x:Name="LedEllipse" Width="25" Height="25" Fill="Green" Stroke="Black" StrokeThickness="0.25">
+        <Ellipse x:Name="LedEllipse"
+             Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PercentageConverter}, ConverterParameter=0.5}"
+             Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PercentageConverter}, ConverterParameter=0.5}"
+             Stroke="Black" StrokeThickness="0.25">
             <Ellipse.Effect>
                 <DropShadowEffect x:Name="LedGlowEffect"
-                                  Color="LightGreen"
-                                  BlurRadius="10"
-                                  ShadowDepth="0"
-                                  Opacity="1"/>
+                              Color="LightGreen"
+                              BlurRadius="10"
+                              ShadowDepth="0"
+                              Opacity="1"/>
             </Ellipse.Effect>
         </Ellipse>
 
-        <!-- Brillance blanche interne -->
-        <Ellipse x:Name="BrillianceEffect" Width="25" Height="25" Opacity="0.6">
+        <!-- Brillance interne -->
+        <Ellipse x:Name="BrillianceEffect"
+             Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PercentageConverter}, ConverterParameter=0.5}"
+             Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PercentageConverter}, ConverterParameter=0.5}"
+             Opacity="0.6">
             <Ellipse.Fill>
                 <RadialGradientBrush>
                     <GradientStop Color="White" Offset="0"/>

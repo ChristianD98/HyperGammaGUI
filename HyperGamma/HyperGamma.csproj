@@ -86,6 +86,12 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Styles\DarkTheme.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Styles\LightTheme.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs">
@@ -120,32 +126,19 @@
     </Resource>
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\laser_icon.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
+    <Resource Include="Images\GAMMA-MRI.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\oven_icon.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
+    <Resource Include="Images\laser_icon_black.png" />
+    <Resource Include="Images\laser_icon_white.png" />
+    <Resource Include="Images\magnet_icon_black.png" />
+    <Resource Include="Images\magnet_icon_white.png" />
+    <Resource Include="Images\monitoring_icon_black.png" />
+    <Resource Include="Images\monitoring_icon_white.png" />
+    <Resource Include="Images\oven_icon_black.png" />
+    <Resource Include="Images\oven_icon_white.png" />
+    <Resource Include="Images\TTL_icon_black.png" />
+    <Resource Include="Images\TTL_icon_white.png" />
   </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\magnet_icon.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\water_cooling_icon.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\monitoring_icon.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\laser_icon3.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\TTL_icon.png" />
-  </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

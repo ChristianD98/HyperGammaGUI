@@ -8,6 +8,15 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/ttl_icon.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/laser_icon_black.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/laser_icon_white.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/magnet_icon_black.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/magnet_icon_white.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/monitoring_icon_black.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/monitoring_icon_white.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/oven_icon_black.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/oven_icon_white.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/ttl_icon_black.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("images/ttl_icon_white.png")]
 
 

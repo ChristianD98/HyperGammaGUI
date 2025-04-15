@@ -24,6 +24,7 @@ using LiveCharts.Defaults;
 using System.Windows.Media.Media3D;
 using Tinkerforge;
 using System.Diagnostics;
+using System.Threading;
 
 namespace HyperGamma
 {
@@ -32,7 +33,7 @@ namespace HyperGamma
         private ThermalCameraManager cameraManager;
         private WriteableBitmap thermalBitmap;
         private bool measurement = false;
-        private bool isFanOn = false;
+        private bool isLaserCoolingOn = false;
         private bool isLaserOn = false;
         private bool isHeatOn = false;
         private bool isWaterPumpOn = false;
@@ -40,23 +41,40 @@ namespace HyperGamma
         private Border RestrictedZone;
         private Thumb safetyLimitMarker;
 
-        private DispatcherTimer timer;
-        private DispatcherTimer SCIPItimer;
+        private DispatcherTimer GraphTimer;
+        private DispatcherTimer Timer;
+
         private int elapsedSeconds = 0;
         private int measurementTimer = 0;
 
         private GammaSCPI gammaCOMMS;
         private bool communicationState;
+        private bool cameraConnected;
 
         private Logger dataLogger;
 
-        Color defaultBlue = (Color)ColorConverter.ConvertFromString("#4FC3FF"); // RGB : (79, 195, 255)
-        Color defaultGreen = (Color)ColorConverter.ConvertFromString("#00E396"); // RGB : (0, 227, 150)
-        Color defaultYellow = (Color)ColorConverter.ConvertFromString("#FEB019"); // RGB : (254, 176, 25)
-        Color defaultRed = (Color)ColorConverter.ConvertFromString("#FF4560"); // RGB : (255, 69, 96)
-        Color defaultPurple = (Color)ColorConverter.ConvertFromString("#775DD0"); // RGB : (119, 93, 208)
-        Color defaultOrange = (Color)ColorConverter.ConvertFromString("#FF7630"); // RGB : (255, 118, 48)
-        Color defaultPink = (Color)ColorConverter.ConvertFromString("#FF66C3"); // RGB : (255, 102, 195)
+        // Colors
+        private Brush blueStroke;
+        private Brush blueFill;
+        private Brush greenStroke;
+        private Brush greenFill;
+        private Brush yellowStroke;
+        private Brush yellowFill;
+        private Brush redStroke;
+        private Brush redFill;
+        private Brush textColorBrush;
+
+        private Dictionary<string, string> TCLabels = new Dictionary<string, string>
+        {
+            { "TC1", "TC1" },
+            { "TC2", "TC2" },
+            { "TC3", "TC3" },
+            { "TC4", "TC4" },
+            { "TC5", "TC5" },
+            { "TC6", "TC6" },
+            { "TC7", "TC7" },
+            { "TC8", "TC8" },
+        };
 
         public MainWindow()
         {
@@ -64,44 +82,49 @@ namespace HyperGamma
 
             // Communication Initialization
             gammaCOMMS = new GammaSCPI();
-            communicationState = gammaCOMMS.Init("COM6",9600);
-
-            try
-            {
-                gammaCOMMS.Open();
-                Console.WriteLine("Press Enter to stop...");
-                Console.ReadLine(); // Keep app running
-            }
-            finally
-            {
-                gammaCOMMS.Close();
-            }
+            communicationState = gammaCOMMS.Init("COM7", 115200);
+            gammaCOMMS.ConnectionStatusChanged += OnConnectionStatusChanged;
 
             // Thermic Camera Initialization
             cameraManager = new ThermalCameraManager();
             cameraManager.ImageUpdated += UpdateThermalImage;
-            cameraManager.Connect();
-            
+            cameraConnected = cameraManager.Connect();
 
-            // Timer Initialization
-            timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromSeconds(1);
-            timer.Tick += GraphAcquisition;
-            timer.Start();
 
-            // Timer Initialization
-            SCIPItimer = new DispatcherTimer();
-            SCIPItimer.Interval = TimeSpan.FromSeconds(1);
-            SCIPItimer.Tick += GraphAcquisition;
-            SCIPItimer.Start();
+            // Timer for Graph Initialization
+            GraphTimer = new DispatcherTimer();
+            GraphTimer.Interval = TimeSpan.FromSeconds(1);
+            GraphTimer.Tick += GraphAcquisition;
+            GraphTimer.Start();
 
+            // Timer for GUI Initialization
+            Timer = new DispatcherTimer();
+            Timer.Interval = TimeSpan.FromSeconds(0.01);
+            Timer.Tick += GUI_Timer;
+            Timer.Start();
 
             UpdateSafetyLimitMarker();
 
-            
+            // Colors           
+            blueStroke = (Brush)this.Resources["myBlue"];
+            var blue = ((SolidColorBrush)this.Resources["myBlue"]).Color;
+            blueFill = new SolidColorBrush(Color.FromArgb(20, blue.R, blue.G, blue.B));
+            blueFill.Freeze();
+            greenStroke = (Brush)this.Resources["myGreen"];
+            var green = ((SolidColorBrush)this.Resources["myGreen"]).Color;
+            greenFill = new SolidColorBrush(Color.FromArgb(20, green.R, green.G, green.B));
+            greenFill.Freeze();
+            yellowStroke = (Brush)this.Resources["myYellow"];
+            var yellow = ((SolidColorBrush)this.Resources["myYellow"]).Color;
+            yellowFill = new SolidColorBrush(Color.FromArgb(20, yellow.R, yellow.G, yellow.B));
+            yellowFill.Freeze();
+            redStroke = (Brush)this.Resources["myRed"];
+            var red = ((SolidColorBrush)this.Resources["myRed"]).Color;
+            redFill = new SolidColorBrush(Color.FromArgb(20, red.R, red.G, red.B));
+            redFill.Freeze();
+            textColorBrush = (Brush)this.Resources["TextColor"];
 
-
-            // Lier les données au graphique
+            // Onglet laser
             ConfigureGraph(LaserGraph, "Current (A)");
             LaserGraph.AxisX.Add(CreateTimeAxis());
             LaserGraph.Series = new SeriesCollection
@@ -110,16 +133,17 @@ namespace HyperGamma
                 {
                     Title = "Current",
                     Values = new ChartValues<ObservablePoint> { },
-                    Stroke = new SolidColorBrush(defaultYellow),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 254, 176, 25)),
+                    Stroke = yellowStroke,
+                    Fill = yellowFill,
                     ScalesYAt = 0,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
                 new LineSeries
                 {
                     Title = "Command",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultYellow),
+                    Stroke = yellowStroke,
                     StrokeDashArray = new DoubleCollection { 5, 2 }, // Pointillé
                     Fill = Brushes.Transparent,
                     ScalesYAt = 0,
@@ -130,10 +154,11 @@ namespace HyperGamma
                 {
                     Title = "Power",
                     Values = new ChartValues<ObservablePoint> { },
-                    Stroke = new SolidColorBrush(defaultGreen),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 0, 227, 150)),
+                    Stroke = greenStroke,
+                    Fill =greenFill,
                     ScalesYAt = 1,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
             };
             if (LaserGraph.AxisY.Count > 0)
@@ -148,17 +173,15 @@ namespace HyperGamma
                 MinValue = 0,
                 MaxValue = 200,
                 FontFamily = new FontFamily("Segoe UI"),
-                Foreground = Brushes.White,
+                Foreground = textColorBrush,
                 LabelFormatter = value => value.ToString(),
                 Position = AxisPosition.RightTop,
                 Separator = new LiveCharts.Wpf.Separator { StrokeThickness = 0 }
             });
-
             ConfigureGraph(TemperatureGraph, "Temperature (°C)");
             TemperatureGraph.AxisX.Add(CreateTimeAxis(true, true));
 
             // Onglet monitoring
-
             ConfigureGraph(TC1Graph, "TC1"); // TC1
             TC1Graph.AxisX.Add(CreateTimeAxis());
             ConfigureGraph(TC2Graph, "TC2"); // TC2
@@ -166,7 +189,7 @@ namespace HyperGamma
             ConfigureGraph(TC3Graph, "TC3"); // TC3
             TC3Graph.AxisX.Add(CreateTimeAxis());
             ConfigureGraph(TC4Graph, "TC4"); // TC4
-            TC4Graph.AxisX.Add(CreateTimeAxis(true,true));
+            TC4Graph.AxisX.Add(CreateTimeAxis(true, true));
             ConfigureGraph(TC5Graph, "TC5"); // TC5
             TC5Graph.AxisX.Add(CreateTimeAxis());
             ConfigureGraph(TC6Graph, "TC6"); // TC6
@@ -185,16 +208,17 @@ namespace HyperGamma
                 {
                     Title = "Temperature",
                     Values = new ChartValues<ObservablePoint> { },
-                    Stroke = new SolidColorBrush(defaultBlue),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 79, 195, 255)),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
                     ScalesYAt = 0,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
                 new LineSeries
                 {
                     Title = "Command",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultBlue),
+                    Stroke = blueStroke,
                     StrokeDashArray = new DoubleCollection { 5, 2 }, // Pointillé
                     Fill = Brushes.Transparent,
                     ScalesYAt = 0,
@@ -205,7 +229,7 @@ namespace HyperGamma
                 {
                     Title = "State",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultRed),
+                    Stroke = redStroke,
                     Fill = Brushes.Transparent,
                     ScalesYAt = 1,
                     PointGeometry = null,
@@ -219,7 +243,7 @@ namespace HyperGamma
                 MinValue = 0,
                 MaxValue = 1,
                 FontFamily = new FontFamily("Segoe UI"),
-                Foreground = Brushes.White,
+                Foreground = textColorBrush,
                 LabelFormatter = value => value.ToString(),
                 Position = AxisPosition.RightTop,
                 Separator = new LiveCharts.Wpf.Separator { StrokeThickness = 0 }
@@ -233,16 +257,17 @@ namespace HyperGamma
                 {
                     Title = "Temperature",
                     Values = new ChartValues<ObservablePoint> { },
-                    Stroke = new SolidColorBrush(defaultBlue),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 79, 195, 255)),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
                     ScalesYAt = 0,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
                 new LineSeries
                 {
                     Title = "Command",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultBlue),
+                    Stroke = blueStroke,
                     StrokeDashArray = new DoubleCollection { 5, 2 }, // Pointillé
                     Fill = Brushes.Transparent,
                     ScalesYAt = 0,
@@ -253,7 +278,7 @@ namespace HyperGamma
                 {
                     Title = "State",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultRed),
+                    Stroke = redStroke,
                     Fill = Brushes.Transparent,
                     ScalesYAt = 1,
                     PointGeometry = null,
@@ -267,7 +292,7 @@ namespace HyperGamma
                 MinValue = 0,
                 MaxValue = 1,
                 FontFamily = new FontFamily("Segoe UI"),
-                Foreground = Brushes.White,
+                Foreground = textColorBrush,
                 LabelFormatter = value => value.ToString(),
                 Position = AxisPosition.RightTop,
                 Separator = new LiveCharts.Wpf.Separator { StrokeThickness = 0 }
@@ -275,7 +300,6 @@ namespace HyperGamma
 
 
             // Onglet Magnet
-
             ConfigureGraph(PolesGraph, "Temperature (°C)"); // Poles Graph
             PolesGraph.AxisX.Add(CreateTimeAxis(true, true));
             PolesGraph.Series = new SeriesCollection
@@ -284,23 +308,25 @@ namespace HyperGamma
                 {
                     Title = "Pole 1",
                     Values = new ChartValues<ObservablePoint> { },
-                    Stroke = new SolidColorBrush(defaultBlue),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 79, 195, 255)),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
                 new LineSeries
                 {
                     Title = "Pole 2",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultBlue),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 79, 195, 255)),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
                 new LineSeries
                 {
                     Title = "Command",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultBlue),
+                    Stroke = blueStroke,
                     StrokeDashArray = new DoubleCollection { 5, 2 }, // Pointillé
                     Fill = Brushes.Transparent,
                     PointGeometry = null,
@@ -316,23 +342,25 @@ namespace HyperGamma
                 {
                     Title = "SG 1",
                     Values = new ChartValues<ObservablePoint> { },
-                    Stroke = new SolidColorBrush(defaultBlue),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 79, 195, 255)),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
                 new LineSeries
                 {
                     Title = "SG 2",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultBlue),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 79, 195, 255)),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 },
                 new LineSeries
                 {
                     Title = "Command",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = new SolidColorBrush(defaultBlue),
+                    Stroke = blueStroke,
                     StrokeDashArray = new DoubleCollection { 5, 2 }, // Pointillé
                     Fill = Brushes.Transparent,
                     PointGeometry = null,
@@ -340,10 +368,59 @@ namespace HyperGamma
                 },
             };
 
+
+            // Animation
+            bool notAnimate = true;
+            LaserGraph.DisableAnimations = notAnimate;
+            TemperatureGraph.DisableAnimations = notAnimate;
+            TC1Graph.DisableAnimations = notAnimate;
+            TC2Graph.DisableAnimations = notAnimate;
+            TC3Graph.DisableAnimations = notAnimate;
+            TC4Graph.DisableAnimations = notAnimate;
+            TC5Graph.DisableAnimations = notAnimate;
+            TC6Graph.DisableAnimations = notAnimate;
+            TC7Graph.DisableAnimations = notAnimate;
+            TC8Graph.DisableAnimations = notAnimate;
+            OvenGraph.DisableAnimations = notAnimate;
+            WaterGraph.DisableAnimations = notAnimate;
+            PolesGraph.DisableAnimations = notAnimate;
+            ShimGradGraph.DisableAnimations = notAnimate;
+
         }
         private void Window_Loaded(object sender, RoutedEventArgs e) // all we need to load when the window opens
         {
+            var thumb = FindChild<Thumb>(laserSlider, "SafetyLimitMarker");
+            if (thumb != null)
+            {
+                thumb.DragDelta += SafetyLimitMarker_DragDelta;
+            }
             UpdateSafetyLimitMarker();
+            gammaCOMMS.AddCmd($"LAS:CURR:SET {double.Parse(laserCurrentTextBox.Text):F1};" +
+                              $"OVEN:TC1:SET {double.Parse(ovenTempTextBox.Text):F1};" +
+                              $"WTCOOL:TC1:SET {double.Parse(waterTempTextBox.Text):F1};" +
+                              $"MGNT:TC1:SET {double.Parse(polesTempTextBox.Text):F1};" +
+                              $"MGNT:TC2:SET {double.Parse(polesTempTextBox.Text):F1};" +
+                              $"MGNT:TC3:SET {double.Parse(shimGradTempTextBox.Text):F1};" +
+                              $"MGNT:TC4:SET {double.Parse(shimGradTempTextBox.Text):F1};");
+        }
+        private void OnConnectionStatusChanged(bool isConnected)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                communicationState = isConnected;
+
+                connectedStatus.IsOn = isConnected;
+
+                // Optionnel : tu peux afficher un message ou changer une LED dans l’UI
+                if (!isConnected)
+                {
+                    Console.WriteLine("Arduino déconnecté !");
+                }
+                else
+                {
+                    Console.WriteLine("Arduino reconnecté !");
+                }
+            });
         }
         private void ConfigureGraph(CartesianChart chart, string title) // configure graph in observable point
         {
@@ -353,9 +430,10 @@ namespace HyperGamma
                 {
                     Title = title,
                     Values = new ChartValues<ObservablePoint> { },
-                    Stroke = new SolidColorBrush(defaultBlue),
-                    Fill = new SolidColorBrush(Color.FromArgb(20, 79, 195, 255)),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
                     PointGeometry = null,
+                    LineSmoothness = 0,
                 }
             };
             chart.AxisY.Add(new Axis
@@ -365,7 +443,7 @@ namespace HyperGamma
                 MinValue = 0,
                 MaxValue = 100,
                 FontFamily = new FontFamily("Segoe UI"),
-                Foreground = Brushes.White,
+                Foreground = textColorBrush,
                 Separator = new LiveCharts.Wpf.Separator { StrokeThickness = 0 }
             });
         }
@@ -373,7 +451,7 @@ namespace HyperGamma
         {
             return new Axis
             {
-                Foreground = Brushes.White,
+                Foreground = (Brush)this.Resources["TextColor"],
                 FontSize = 14,
                 FontFamily = new FontFamily("Segoe UI"),
                 Separator = new LiveCharts.Wpf.Separator { StrokeThickness = 0 },
@@ -382,11 +460,90 @@ namespace HyperGamma
                 Title = showTitle ? "\nTime (s)" : null
             };
         }
+        private void GUI_Timer(object sender, EventArgs e)
+        {
+            if (isLaserCoolingOn)
+            {
+                laserButton.IsEnabled = true;
+                laserButton.Opacity = 1;
+            }
+            else
+            {
+                laserButton.IsEnabled = false;
+                laserButton.Opacity = 0.4;
+            }
+            if (communicationState)
+            {
+                // Check if the laser is active
+                if (gammaCOMMS.data["LAS:STATE:GET?"] == 1)
+                {
+                    isLaserOn = true;
+                    laserButton.Content = "ON";
+                    laserButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    LaserActive.LedColor = Colors.Green;
+                }
+                else if (gammaCOMMS.data["LAS:STATE:GET?"] == 0)
+                {
+                    isLaserOn = false;
+                    laserButton.Content = "OFF";
+                    laserButton.Background = (Brush)this.Resources["GreyBackground"];
+                    LaserActive.LedColor = Colors.Red;
+                }
+
+                // Check if the laser fan is active
+                if ((gammaCOMMS.data["LAS:FAN1:GET?"] == 1) && (gammaCOMMS.data["LAS:FAN2:GET?"] == 1))
+                {
+                    isLaserCoolingOn = true;
+                    LaserCoolingButton.Content = "ON";
+                    LaserCoolingButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    LaserCoolingActive.LedColor = Colors.Green;
+                }
+                else if ((gammaCOMMS.data["LAS:FAN1:GET?"] == 0) && (gammaCOMMS.data["LAS:FAN2:GET?"] == 0))
+                {
+                    isLaserCoolingOn = false;
+                    LaserCoolingButton.Content = "OFF";
+                    LaserCoolingButton.Background = (Brush)this.Resources["GreyBackground"];
+                    LaserCoolingActive.LedColor = Colors.Red;
+                }
+
+                // Check if the Oven heater is active
+                if (gammaCOMMS.data["OVEN:HT:GET?"] == 1)
+                {
+                    isHeatOn = true;
+                    heatButton.Content = "ON";
+                    heatButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    OvenActive.LedColor = Colors.Green;
+                }
+                else if (gammaCOMMS.data["OVEN:HT:GET?"] == 0)
+                {
+                    isHeatOn = false;
+                    heatButton.Content = "OFF";
+                    heatButton.Background = (Brush)this.Resources["GreyBackground"];
+                    OvenActive.LedColor = Colors.Red;
+                }
+
+                // Check if the Water pump is active
+                if ((gammaCOMMS.data["WTCOOL:WTP1:GET?"] == 1) && (gammaCOMMS.data["WTCOOL:WTP2:GET?"] == 1))
+                {
+                    isWaterPumpOn = true;
+                    waterPumpButton.Content = "ON";
+                    waterPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    OvenCoolingActive.LedColor = Colors.Green;
+                }
+                else if ((gammaCOMMS.data["WTCOOL:WTP1:GET?"] == 0) && (gammaCOMMS.data["WTCOOL:WTP2:GET?"] == 0))
+                {
+                    isWaterPumpOn = false;
+                    waterPumpButton.Content = "OFF";
+                    waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
+                    OvenCoolingActive.LedColor = Colors.Red;
+                }
+            }
+        }
         private void GraphAcquisition(object sender, EventArgs e) // All graph acquisition
         {
             // Culture for decimal separator ("," = FR or "." = US)
             CultureInfo culture = new CultureInfo("en-US"); // or "fr-FR" for French
-            const int maxDataPoints = 10; // Maximum number of data points to display
+            const int maxDataPoints = 120; // Maximum number of data points to display
             Random rand = new Random();
             int randomCurrent = rand.Next(10, 30);
             int randomPower = rand.Next(50, 150);
@@ -418,23 +575,42 @@ namespace HyperGamma
                     {
                         values.RemoveAt(0);
                     }
+                    if (communicationState)
+                    {
+                        if (i == 0)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:CURR:GET?"]));
+                            IReadLaser.Text = gammaCOMMS.data["LAS:CURR:GET?"].ToString("F1");
+                        }
+                        else if (i == 1)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
+                        }
+                        else if (i == 2)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:PELT:GET?"]));
+                            PReadLaser.Text = gammaCOMMS.data["LAS:PELT:GET?"].ToString("F1");
 
-                    if (i == 0)
-                    {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomCurrent));
-                        IReadLaser.Text = randomCurrent.ToString();
+                        }
                     }
-                    else if (i == 1)
+                    else
                     {
-                        values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
-                    }
-                    else if (i == 2)
-                    {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomPower));
-                        PReadLaser.Text = randomPower.ToString();
+                        if (i == 0)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomCurrent));
+                            IReadLaser.Text = randomCurrent.ToString("F1");
+                        }
+                        else if (i == 1)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
+                        }
+                        else if (i == 2)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomPower));
+                            PReadLaser.Text = randomPower.ToString("F1");
 
+                        }
                     }
-                    
                 }
             }
             // TEMPERATURE LASER GRAPH
@@ -446,8 +622,17 @@ namespace HyperGamma
                 {
                     values.RemoveAt(0);
                 }
-                values.Add(new ObservablePoint(elapsedSeconds, randomLaserTemp));
-                TReadLaser.Text = randomLaserTemp.ToString();
+                if (communicationState)
+                {
+                    values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:TC1:GET?"]));
+                    TReadLaser.Text = gammaCOMMS.data["LAS:TC1:GET?"].ToString("F1");
+                }
+                else
+                {
+                    values.Add(new ObservablePoint(elapsedSeconds, randomLaserTemp));
+                    TReadLaser.Text = randomLaserTemp.ToString("F1");
+                }
+
 
             }
 
@@ -464,19 +649,45 @@ namespace HyperGamma
                 TC8Graph
             };
 
-
-            foreach (var graph in graphs)
+            var TC = new List<string>
             {
+                "TC1",
+                "TC2",
+                "TC3",
+                "TC4",
+                "TC5",
+                "TC6",
+                "TC7",
+                "TC8"
+            };
+
+            for (int i = 0; i < graphs.Count; i++)
+            {
+                var graph = graphs[i];
+                string key = $"MONITOR:{TC[i]}:GET?";
+
                 if (graph.Series.Count > 0)
                 {
                     var series = (LineSeries)graph.Series[0];
                     var values = (ChartValues<ObservablePoint>)series.Values;
 
                     if (values.Count > maxDataPoints)
+                    {
                         values.RemoveAt(0);
+                    }
 
-                    double randomValue = rand.Next(30, 70);
-                    values.Add(new ObservablePoint(elapsedSeconds, randomValue));
+                    if (communicationState)
+                    {
+                        if (gammaCOMMS.data.ContainsKey(key))
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data[key]));
+                        }
+                    }
+                    else
+                    {
+                        double randomValue = rand.Next(30, 70);
+                        values.Add(new ObservablePoint(elapsedSeconds, randomValue));
+                    }
                 }
             }
 
@@ -493,8 +704,16 @@ namespace HyperGamma
                     }
                     if (i == 0)
                     {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomOvenTemp));
-                        TReadOven.Text = randomOvenTemp.ToString();
+                        if (communicationState)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["OVEN:TC1:GET?"]));
+                            TReadOven.Text = gammaCOMMS.data["OVEN:TC1:GET?"].ToString("F1");
+                        }
+                        else
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomOvenTemp));
+                            TReadOven.Text = randomOvenTemp.ToString("F1");
+                        }
                     }
                     else if (i == 1)
                     {
@@ -520,8 +739,17 @@ namespace HyperGamma
                     }
                     if (i == 0)
                     {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomWaterTemp));
-                        TReadWater.Text = randomWaterTemp.ToString();
+                        if (communicationState)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["WTCOOL:TC1:GET?"]));
+                            TReadWater.Text = gammaCOMMS.data["WTCOOL:TC1:GET?"].ToString("F1");
+                        }
+                        else
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomWaterTemp));
+                            TReadWater.Text = randomWaterTemp.ToString("F1");
+                        }
+
                     }
                     else if (i == 1)
                     {
@@ -534,7 +762,6 @@ namespace HyperGamma
                 }
             }
 
-
             // POLES GRAPH
             if (PolesGraph.Series.Count > 0)
             {
@@ -546,20 +773,41 @@ namespace HyperGamma
                     {
                         values.RemoveAt(0);
                     }
-                    if (i == 0)
+                    if (communicationState)
                     {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomPole1Temp));
-                        TReadPole1.Text = randomPole1Temp.ToString();
+                        if (i == 0)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["MGNT:TC1:GET?"]));
+                            TReadPole1.Text = gammaCOMMS.data["MGNT:TC1:GET?"].ToString("F1");
+                        }
+                        else if (i == 1)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["MGNT:TC2:GET?"]));
+                            TReadPole2.Text = gammaCOMMS.data["MGNT:TC2:GET?"].ToString("F1");
+                        }
+                        else if (i == 2)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, polesSlider.Value));
+                        }
                     }
-                    else if (i == 1)
+                    else
                     {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomPole2Temp));
-                        TReadPole2.Text = randomPole2Temp.ToString();
+                        if (i == 0)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomPole1Temp));
+                            TReadPole1.Text = randomPole1Temp.ToString();
+                        }
+                        else if (i == 1)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomPole2Temp));
+                            TReadPole2.Text = randomPole2Temp.ToString();
+                        }
+                        else if (i == 2)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, polesSlider.Value));
+                        }
                     }
-                    else if (i == 2)
-                    {
-                        values.Add(new ObservablePoint(elapsedSeconds, polesSlider.Value));
-                    }
+
                 }
             }
 
@@ -574,19 +822,39 @@ namespace HyperGamma
                     {
                         values.RemoveAt(0);
                     }
-                    if (i == 0)
+                    if (communicationState)
                     {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad1Temp));
-                        TReadShimGrad1.Text = randomShimGrad1Temp.ToString();
+                        if (i == 0)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["MGNT:TC3:GET?"]));
+                            TReadShimGrad1.Text = gammaCOMMS.data["MGNT:TC3:GET?"].ToString("F1");
+                        }
+                        else if (i == 1)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["MGNT:TC4:GET?"]));
+                            TReadShimGrad2.Text = gammaCOMMS.data["MGNT:TC4:GET?"].ToString("F1");
+                        }
+                        else if (i == 2)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, shimGradSlider.Value));
+                        }
                     }
-                    else if (i == 1)
+                    else
                     {
-                        values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad2Temp));
-                        TReadShimGrad2.Text = randomShimGrad2Temp.ToString();
-                    }
-                    else if (i == 2)
-                    {
-                        values.Add(new ObservablePoint(elapsedSeconds, shimGradSlider.Value));
+                        if (i == 0)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad1Temp));
+                            TReadShimGrad1.Text = randomShimGrad1Temp.ToString();
+                        }
+                        else if (i == 1)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad2Temp));
+                            TReadShimGrad2.Text = randomShimGrad2Temp.ToString();
+                        }
+                        else if (i == 2)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, shimGradSlider.Value));
+                        }
                     }
                 }
             }
@@ -594,27 +862,53 @@ namespace HyperGamma
 
             if (measurement)
             {
-                // Save data into log file
-                dataLogger.LogData("Time (s)", measurementTimer);
-                dataLogger.LogData("Current Laser (A)", randomCurrent);
-                dataLogger.LogData("Power Laser (W)", randomPower);
-                dataLogger.LogData("Temperature Laser (°C)", randomLaserTemp);
-                dataLogger.LogData("TC1 (°C)", randomTC1);
-                dataLogger.LogData("TC2 (°C)", randomTC2);
-                dataLogger.LogData("TC3 (°C)", randomTC3);
-                dataLogger.LogData("TC4 (°C)", randomTC4);
-                dataLogger.LogData("TC5 (°C)", randomTC5);
-                dataLogger.LogData("TC6 (°C)", randomTC6);
-                dataLogger.LogData("TC7 (°C)", randomTC7);
-                dataLogger.LogData("TC8 (°C)", randomTC8);
-                dataLogger.LogData("Temperature Oven (°C)", randomOvenTemp);
-                dataLogger.LogData("Temperature Water (°C)", randomWaterTemp);
-                dataLogger.LogData("Temperature Pole 1 (°C)", randomPole1Temp);
-                dataLogger.LogData("Temperature Pole 2 (°C)", randomPole2Temp);
-                dataLogger.LogData("Temperature Shim Gradient 1 (°C)", randomShimGrad1Temp);
-                dataLogger.LogData("Temperature Shim Gradient 2 (°C)", randomShimGrad2Temp);
-                dataLogger.SaveToFile();
-
+                filenameTextBlock.Text = $" FILE NAME :  {dataLogger.filename}";
+                if (communicationState)
+                {
+                    // Save data into log file
+                    dataLogger.LogData("Time (s)", measurementTimer);
+                    dataLogger.LogData("Current Laser (A)", gammaCOMMS.data["LAS:CURR:GET?"]);
+                    dataLogger.LogData("Power Laser (W)", gammaCOMMS.data["LAS:PELT:GET?"]);
+                    dataLogger.LogData("Temperature Laser (°C)", gammaCOMMS.data["LAS:TC1:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC1"]} (°C)", gammaCOMMS.data["MONITOR:TC1:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC2"]} (°C)", gammaCOMMS.data["MONITOR:TC2:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC3"]} (°C)", gammaCOMMS.data["MONITOR:TC3:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC4"]} (°C)", gammaCOMMS.data["MONITOR:TC4:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC5"]} (°C)", gammaCOMMS.data["MONITOR:TC5:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC6"]} (°C)", gammaCOMMS.data["MONITOR:TC6:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC7"]} (°C)", gammaCOMMS.data["MONITOR:TC7:GET?"]);
+                    dataLogger.LogData($"{TCLabels["TC8"]} (°C)", gammaCOMMS.data["MONITOR:TC8:GET?"]);
+                    dataLogger.LogData("Temperature Oven (°C)", gammaCOMMS.data["OVEN:TC1:GET?"]);
+                    dataLogger.LogData("Temperature Water (°C)", gammaCOMMS.data["WTCOOL:TC1:GET?"]);
+                    dataLogger.LogData("Temperature Pole 1 (°C)", gammaCOMMS.data["MGNT:TC1:GET?"]);
+                    dataLogger.LogData("Temperature Pole 2 (°C)", gammaCOMMS.data["MGNT:TC2:GET?"]);
+                    dataLogger.LogData("Temperature Shim Gradient 1 (°C)", gammaCOMMS.data["MGNT:TC3:GET?"]);
+                    dataLogger.LogData("Temperature Shim Gradient 2 (°C)", gammaCOMMS.data["MGNT:TC4:GET?"]);
+                    dataLogger.SaveToFile();
+                }
+                else
+                {
+                    // Save data into log file
+                    dataLogger.LogData("Time (s)", measurementTimer);
+                    dataLogger.LogData("Current Laser (A)", randomCurrent);
+                    dataLogger.LogData("Power Laser (W)", randomPower);
+                    dataLogger.LogData("Temperature Laser (°C)", randomLaserTemp);
+                    dataLogger.LogData($"{TCLabels["TC1"]} (°C)", randomTC1);
+                    dataLogger.LogData($"{TCLabels["TC2"]} (°C)", randomTC2);
+                    dataLogger.LogData($"{TCLabels["TC3"]} (°C)", randomTC3);
+                    dataLogger.LogData($"{TCLabels["TC4"]} (°C)", randomTC4);
+                    dataLogger.LogData($"{TCLabels["TC5"]} (°C)", randomTC5);
+                    dataLogger.LogData($"{TCLabels["TC6"]} (°C)", randomTC6);
+                    dataLogger.LogData($"{TCLabels["TC7"]} (°C)", randomTC7);
+                    dataLogger.LogData($"{TCLabels["TC8"]} (°C)", randomTC8);
+                    dataLogger.LogData("Temperature Oven (°C)", randomOvenTemp);
+                    dataLogger.LogData("Temperature Water (°C)", randomWaterTemp);
+                    dataLogger.LogData("Temperature Pole 1 (°C)", randomPole1Temp);
+                    dataLogger.LogData("Temperature Pole 2 (°C)", randomPole2Temp);
+                    dataLogger.LogData("Temperature Shim Gradient 1 (°C)", randomShimGrad1Temp);
+                    dataLogger.LogData("Temperature Shim Gradient 2 (°C)", randomShimGrad2Temp);
+                    dataLogger.SaveToFile();
+                }
                 measurementTimer++;
                 timerTextBlock.Text = TimeSpan.FromSeconds(measurementTimer).ToString(@"hh\:mm\:ss");
             }
@@ -624,7 +918,7 @@ namespace HyperGamma
             int width = 80;
             int height = 60;
             int stride = width * 3; // 3 canaux (RGB)
-            
+
             Dispatcher.Invoke(() =>
             {
                 if (thermalBitmap == null)
@@ -638,37 +932,57 @@ namespace HyperGamma
         }
         private void ThermalImage_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (ThermalImage.Source is WriteableBitmap bitmap)
+            if (cameraConnected)
             {
-                Point clickPosition = e.GetPosition(ThermalImage);
+                if (ThermalImage.Source is WriteableBitmap bitmap)
+                {
+                    Point clickPosition = e.GetPosition(ThermalImage);
 
-                int pixelX = (int)(clickPosition.X * (80.0 / ThermalImage.ActualWidth));
-                int pixelY = (int)(clickPosition.Y * (60.0 / ThermalImage.ActualHeight));
+                    int pixelX = (int)(clickPosition.X * (80.0 / ThermalImage.ActualWidth));
+                    int pixelY = (int)(clickPosition.Y * (60.0 / ThermalImage.ActualHeight));
 
-                pixelX = Math.Max(0, Math.Min(pixelX, 79));
-                pixelY = Math.Max(0, Math.Min(pixelY, 59));
+                    pixelX = Math.Max(0, Math.Min(pixelX, 79));
+                    pixelY = Math.Max(0, Math.Min(pixelY, 59));
 
-                byte[] regionOfInterest = { (byte)(pixelX-1), (byte)(pixelY-1), (byte)pixelX, (byte)pixelY };
+                    byte[] regionOfInterest = { (byte)(pixelX - 1), (byte)(pixelY - 1), (byte)pixelX, (byte)pixelY };
 
-                
-                cameraManager.ti.SetSpotmeterConfig(regionOfInterest);
 
-                cameraManager.ti.GetStatistics(out int[] spotmeterStatistics,
-                                 out int[] temperatures,
-                                 out byte resolution,
-                                 out byte ffcStatus,
-                                 out bool[] temperatureWarning);
+                    cameraManager.ti.SetSpotmeterConfig(regionOfInterest);
 
-                double temperatureCelsius = (spotmeterStatistics[0] / 10.0) - 273.15;
+                    cameraManager.ti.GetStatistics(out int[] spotmeterStatistics,
+                                     out int[] temperatures,
+                                     out byte resolution,
+                                     out byte ffcStatus,
+                                     out bool[] temperatureWarning);
 
-                TReadPixel.Text = temperatureCelsius.ToString("F1");
+                    double temperatureCelsius = (spotmeterStatistics[0] / 10.0) - 273.15;
 
+                    TReadPixel.Text = temperatureCelsius.ToString("F1");
+
+                }
+            }
+            else
+            {
+                MessageBox.Show(
+                            "The thermal camera is not connected.",
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                return;
             }
         }
         protected override void OnClosed(EventArgs e) // Disconnect the camera when we close the window
         {
-            base.OnClosed(e);
+            gammaCOMMS.AddCmd("LAS:STATE:SET 0;" +
+                              "LAS:CURR:SET 0;" +
+                              "LAS:FAN1:SET 0;" +
+                              "LAS:FAN2:SET 0;" +
+                              "OVEN:HT:SET 0;" +
+                              "WTCOOL:WTP1:SET 0;" +
+                              "WTCOOL:WTP2:SET 0;");
             cameraManager.Disconnect();
+            base.OnClosed(e);
+
         }
         private void StartButton_Click(object sender, RoutedEventArgs e) // Start the measurmenent
         {
@@ -682,68 +996,122 @@ namespace HyperGamma
         {
             measurement = false;
         }
-        private void FanLaserButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the fan
+        private void LaserCoolingButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the fan
         {
-            isFanOn = !isFanOn;
-
-            if (isFanOn)
+            if (communicationState)
             {
-                fanLaserButton.Content = "ON";
-                fanLaserButton.Background = new SolidColorBrush(Color.FromRgb(0, 122, 204)); // Blue
+                if (!isLaserCoolingOn)
+                {
+                    gammaCOMMS.AddCmd("LAS:FAN1:SET 1;LAS:FAN2:SET 1;");
+                }
+                else
+                {
+                    gammaCOMMS.AddCmd("LAS:FAN1:SET 0;LAS:FAN2:SET 0;LAS:STATE:SET 0;");
+                }
             }
             else
             {
-                fanLaserButton.Content = "OFF";
-                fanLaserButton.Background = new SolidColorBrush(Color.FromRgb(62, 62, 66)); // Grey
+                isLaserCoolingOn = !isLaserCoolingOn;
+                if (isLaserCoolingOn)
+                {
+                    LaserCoolingButton.Content = "ON";
+                    LaserCoolingButton.Background = (Brush)this.Resources["myDarkBlue"];
+                }
+                else
+                {
+                    LaserCoolingButton.Content = "OFF";
+                    LaserCoolingButton.Background = (Brush)this.Resources["GreyBackground"];
+                }
             }
         }
         private void LaserButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the laser
         {
-            isLaserOn = !isLaserOn;
-
-            if (isLaserOn)
+            if (isLaserCoolingOn)
             {
-                laserButton.Content = "ON";
-                laserButton.Background = new SolidColorBrush(Color.FromRgb(0, 122, 204)); // Blue
+                if (communicationState)
+                {
+                    if (!isLaserOn)
+                    {
+                        gammaCOMMS.AddCmd("LAS:STATE:SET 1;");
+                    }
+                    else
+                    {
+                        gammaCOMMS.AddCmd("LAS:STATE:SET 0;");
+                    }
+                }
+                else
+                {
+                    isLaserOn = !isLaserOn;
+                    if (isLaserOn)
+                    {
+                        laserButton.Content = "ON";
+                        laserButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    }
+                    else
+                    {
+                        laserButton.Content = "OFF";
+                        laserButton.Background = (Brush)this.Resources["GreyBackground"];
+                    }
+                }
             }
-            else
-            {
-                laserButton.Content = "OFF";
-                laserButton.Background = new SolidColorBrush(Color.FromRgb(62, 62, 66)); // Grey
-            }
-
         }
         private void HeatButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the heat
         {
-            isHeatOn = !isHeatOn;
-
-            if (isHeatOn)
+            if (communicationState)
             {
-                heatButton.Content = "ON";
-                heatButton.Background = new SolidColorBrush(Color.FromRgb(0, 122, 204)); // Blue
+                if (!isHeatOn)
+                {
+                    gammaCOMMS.AddCmd("OVEN:HT:SET 1;");
+                }
+                else
+                {
+                    gammaCOMMS.AddCmd("OVEN:HT:SET 0;");
+                }
             }
             else
             {
-                heatButton.Content = "OFF";
-                heatButton.Background = new SolidColorBrush(Color.FromRgb(62, 62, 66)); // Grey
-            }
+                isHeatOn = !isHeatOn;
 
+                if (isHeatOn)
+                {
+                    heatButton.Content = "ON";
+                    heatButton.Background = (Brush)this.Resources["myDarkBlue"];
+                }
+                else
+                {
+                    heatButton.Content = "OFF";
+                    heatButton.Background = (Brush)this.Resources["GreyBackground"];
+                }
+            }
         }
         private void WaterPumpButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the water pump
         {
-            isWaterPumpOn = !isWaterPumpOn;
-
-            if (isWaterPumpOn)
+            if (communicationState)
             {
-                waterPumpButton.Content = "ON";
-                waterPumpButton.Background = new SolidColorBrush(Color.FromRgb(0, 122, 204)); // Blue
+                if (!isWaterPumpOn)
+                {
+                    gammaCOMMS.AddCmd("WTCOOL:WTP1:SET 1;WTCOOL:WTP2:SET 1;");
+                }
+                else
+                {
+                    gammaCOMMS.AddCmd("WTCOOL:WTP1:SET 0;WTCOOL:WTP2:SET 0;");
+                }
             }
             else
             {
-                waterPumpButton.Content = "OFF";
-                waterPumpButton.Background = new SolidColorBrush(Color.FromRgb(62, 62, 66)); // Grey
-            }
+                isWaterPumpOn = !isWaterPumpOn;
 
+                if (isWaterPumpOn)
+                {
+                    waterPumpButton.Content = "ON";
+                    waterPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
+                }
+                else
+                {
+                    waterPumpButton.Content = "OFF";
+                    waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
+                }
+            }
         }
         private void Control_Safe_Limit(object sender, RoutedPropertyChangedEventArgs<double> e) // Control if the slider exceed the safe limit
         {
@@ -759,6 +1127,30 @@ namespace HyperGamma
 
                 slider.Value = SafetyLimit;
             }
+            else
+            {
+                gammaCOMMS.AddCmd($"LAS:CURR:SET {slider.Value};");
+            }
+        }
+        private void Oven_Slider_Value_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            Slider slider = sender as Slider;
+            gammaCOMMS.AddCmd($"OVEN:TC1:SET {slider.Value};");
+        }
+        private void Water_Slider_Value_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            Slider slider = sender as Slider;
+            gammaCOMMS.AddCmd($"WTCOOL:TC1:SET {slider.Value};");
+        }
+        private void Poles_Slider_Value_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            Slider slider = sender as Slider;
+            gammaCOMMS.AddCmd($"MGNT:TC1:SET {slider.Value};MGNT:TC2:SET {slider.Value};");
+        }
+        private void ShimGrad_Slider_Value_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            Slider slider = sender as Slider;
+            gammaCOMMS.AddCmd($"MGNT:TC3:SET {slider.Value};MGNT:TC4:SET {slider.Value};");
         }
         private void SafetyLimitTextBox_KeyDown(object sender, KeyEventArgs e) // Change the safety limit with the Enter key
         {
@@ -790,7 +1182,7 @@ namespace HyperGamma
                 }
             }
         }
-        private void LaserTextBox_KeyDown(object sender, KeyEventArgs e) // Change the laser current with the Enter key
+        private void LaserCurrentTextBox_KeyDown(object sender, KeyEventArgs e) // Change the laser current with the Enter key
         {
             if (e.Key == Key.Enter) // Verify if it's the Enter key
             {
@@ -799,6 +1191,7 @@ namespace HyperGamma
                     if (newLaserCurrent >= 0 && newLaserCurrent <= 40)
                     {
                         laserSlider.Value = newLaserCurrent;
+                        gammaCOMMS.AddCmd($"LAS:CURR:SET {newLaserCurrent};");
 
                     }
                     else
@@ -824,7 +1217,7 @@ namespace HyperGamma
                     if (newOvenTemp >= 0 && newOvenTemp <= 100)
                     {
                         ovenSlider.Value = newOvenTemp;
-
+                        gammaCOMMS.AddCmd($"OVEN:TC1:SET {newOvenTemp};");
                     }
                     else
                     {
@@ -849,7 +1242,7 @@ namespace HyperGamma
                     if (newWaterTemp >= 0 && newWaterTemp <= 100)
                     {
                         waterSlider.Value = newWaterTemp;
-
+                        gammaCOMMS.AddCmd($"OVEN:TC1:SET {newWaterTemp};");
                     }
                     else
                     {
@@ -874,7 +1267,7 @@ namespace HyperGamma
                     if (newPolesTemp >= 0 && newPolesTemp <= 100)
                     {
                         polesSlider.Value = newPolesTemp;
-
+                        gammaCOMMS.AddCmd($"MGNT:TC1:SET {newPolesTemp};MGNT:TC2:SET {newPolesTemp};");
                     }
                     else
                     {
@@ -899,7 +1292,7 @@ namespace HyperGamma
                     if (newShimGradTemp >= 0 && newShimGradTemp <= 100)
                     {
                         shimGradSlider.Value = newShimGradTemp;
-
+                        gammaCOMMS.AddCmd($"MGNT:TC3:SET {newShimGradTemp};MGNT:TC4:SET {newShimGradTemp};");
                     }
                     else
                     {
@@ -915,51 +1308,29 @@ namespace HyperGamma
                 }
             }
         }
-        private void TC_KeyDown(object sender, KeyEventArgs e) // Change the Y axis of the TC graph
+        private void TC_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Enter) // Verify if it's the Enter key
+            if (e.Key == Key.Enter)
             {
                 TextBox textBox = sender as TextBox;
                 if (textBox != null && textBox.Tag != null)
                 {
-                    string graphName = textBox.Tag.ToString(); // Récupère le nom du graphique
-                    string newTitle = textBox.Text; // Récupère le nouveau titre saisi
+                    string graphName = textBox.Tag.ToString();
+                    string newTitle = textBox.Text;
 
-                    // Met à jour l'axe Y du bon graphique
+                    if (TCLabels.ContainsKey(graphName))
+                        TCLabels[graphName] = newTitle;
+
                     switch (graphName)
                     {
-                        case "TC1":
-                            if (TC1Graph.AxisY.Count > 0)
-                                TC1Graph.AxisY[0].Title = newTitle;
-                            break;
-                        case "TC2":
-                            if (TC2Graph.AxisY.Count > 0)
-                                TC2Graph.AxisY[0].Title = newTitle;
-                            break;
-                        case "TC3":
-                            if (TC3Graph.AxisY.Count > 0)
-                                TC3Graph.AxisY[0].Title = newTitle;
-                            break;
-                        case "TC4":
-                            if (TC4Graph.AxisY.Count > 0)
-                                TC4Graph.AxisY[0].Title = newTitle;
-                            break;
-                        case "TC5":
-                            if (TC5Graph.AxisY.Count > 0)
-                                TC5Graph.AxisY[0].Title = newTitle;
-                            break;
-                        case "TC6":
-                            if (TC6Graph.AxisY.Count > 0)
-                                TC6Graph.AxisY[0].Title = newTitle;
-                            break;
-                        case "TC7":
-                            if (TC7Graph.AxisY.Count > 0)
-                                TC7Graph.AxisY[0].Title = newTitle;
-                            break;
-                        case "TC8":
-                            if (TC8Graph.AxisY.Count > 0)
-                                TC8Graph.AxisY[0].Title = newTitle;
-                            break;
+                        case "TC1": if (TC1Graph.AxisY.Count > 0) TC1Graph.AxisY[0].Title = newTitle + "\n "; break;
+                        case "TC2": if (TC2Graph.AxisY.Count > 0) TC2Graph.AxisY[0].Title = newTitle + "\n "; break;
+                        case "TC3": if (TC3Graph.AxisY.Count > 0) TC3Graph.AxisY[0].Title = newTitle + "\n "; break;
+                        case "TC4": if (TC4Graph.AxisY.Count > 0) TC4Graph.AxisY[0].Title = newTitle + "\n "; break;
+                        case "TC5": if (TC5Graph.AxisY.Count > 0) TC5Graph.AxisY[0].Title = newTitle + "\n "; break;
+                        case "TC6": if (TC6Graph.AxisY.Count > 0) TC6Graph.AxisY[0].Title = newTitle + "\n "; break;
+                        case "TC7": if (TC7Graph.AxisY.Count > 0) TC7Graph.AxisY[0].Title = newTitle + "\n "; break;
+                        case "TC8": if (TC8Graph.AxisY.Count > 0) TC8Graph.AxisY[0].Title = newTitle + "\n "; break;
                     }
                 }
             }
@@ -1039,6 +1410,25 @@ namespace HyperGamma
             safetyLimitTextBox.Text = SafetyLimit.ToString("F1");
 
             UpdateSafetyLimitMarker();
+        }
+        public static T FindChild<T>(DependencyObject parent, string childName) where T : DependencyObject
+        {
+            if (parent == null) return null;
+
+            int childrenCount = VisualTreeHelper.GetChildrenCount(parent);
+            for (int i = 0; i < childrenCount; i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+
+                if (child is T typedChild && (child as FrameworkElement)?.Name == childName)
+                    return typedChild;
+
+                var result = FindChild<T>(child, childName);
+                if (result != null)
+                    return result;
+            }
+
+            return null;
         }
     }
     public class SliderConverter : IMultiValueConverter

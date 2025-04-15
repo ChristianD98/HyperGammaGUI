@@ -1,6 +1,0 @@
-Timestamp;Time (s);Current Laser (A);Power Laser (W);Temperature Laser (°C);TC1 (°C);TC2 (°C);TC3 (°C);TC4 (°C);TC5 (°C);TC6 (°C);TC7 (°C);TC8 (°C);Temperature Oven (°C);Temperature Water (°C);Temperature Pole 1 (°C);Temperature Pole 2 (°C);Temperature Shim Gradient 1 (°C);Temperature Shim Gradient 2 (°C)
-15:04:41;0;11;120;69;44;44;45;49;66;66;60;35;69;44;54;59;51;60
-15:04:42;1;11;141;63;63;33;44;54;36;47;63;49;45;35;43;53;46;65
-15:04:43;2;29;60;64;53;69;53;52;34;48;34;35;65;63;59;60;44;62
-15:04:44;3;29;81;57;32;58;52;56;45;69;37;50;42;53;47;55;39;67
-15:04:45;4;21;133;44;34;37;51;54;54;51;45;32;38;43;63;42;34;42

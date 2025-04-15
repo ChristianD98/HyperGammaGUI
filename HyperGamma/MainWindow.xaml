@@ -7,478 +7,15 @@
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
         Loaded="Window_Loaded"
         mc:Ignorable="d"
-        Title="MainWindow" Height="760" MinHeight="620" Width="1350" MinWidth="750" Background="#2D2D30">
-    
+        WindowState="Maximized"
+        Title="HyperGamma" Height="900" MinHeight="620" Width="1500" MinWidth="750" Background="{DynamicResource DarkBackground}">
+
     <Window.Resources>
-        <!-- Color -->
-        <SolidColorBrush x:Key="myBlue">#4FC3FF</SolidColorBrush>
-        <SolidColorBrush x:Key="myGreen">#00E396</SolidColorBrush>
-        <SolidColorBrush x:Key="myYellow">#FEB019</SolidColorBrush>
-        
-        <!-- Style pour les onglets (TabItem) -->
-        <Style TargetType="TabItem">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border Name="Border" Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" CornerRadius="5">
-                            <ContentPresenter x:Name="ContentSite" VerticalAlignment="Center" HorizontalAlignment="Center" ContentSource="Header" Margin="10,2"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#007ACC"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style pour la ComboBox -->
-        <Style TargetType="ComboBox">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#3E3E42"/>
-            <Setter Property="BorderBrush" Value="#1E1E1E"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <Border Name="Border"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="3"/>
-                            <Popup Name="Popup"
-                            IsOpen="{TemplateBinding IsDropDownOpen}"
-                            Placement="Bottom"
-                            StaysOpen="False">
-                                <Border BorderThickness="0" Background="#1E1E1E">
-                                    <ScrollViewer>
-                                        <StackPanel IsItemsHost="True"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                            <ToggleButton Name="DropDownToggle" 
-                                  ClickMode="Press"
-                                  IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                  Background="Transparent"
-                                  BorderThickness="0"
-                                  HorizontalAlignment="Right">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <Border Width="25" Background="Transparent" BorderBrush="#1E1E1E" BorderThickness="1" CornerRadius="3">
-                                            <Path Fill="White"
-                                            Data="M 0 0 L 8 0 L 4 4 Z"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
-                            <ContentPresenter Name="ContentSite"
-                                      Content="{TemplateBinding SelectionBoxItem}"
-                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                      Margin="6,3"
-                                      VerticalAlignment="Center"
-                                      HorizontalAlignment="Left"/>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style pour la ComboBoxItem -->
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#3E3E42"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Padding" Value="5"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="border"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="3"
-                        Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                      VerticalAlignment="Center"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#66007ACC"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#80C6FF"/>
-                            </Trigger>
-
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#007ACC"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#80C6FF"/>
-                            </Trigger>
-
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style bouton -->
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="#3E3E42"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#1E1E1E"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"
-                        Background="{TemplateBinding Background}" 
-                        BorderBrush="{TemplateBinding BorderBrush}" 
-                        BorderThickness="1"
-                        CornerRadius="3">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"
-                                      Margin="5"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#66007ACC"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#80C6FF"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style Button Start -->
-        <Style x:Key="StartButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Green"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#1E1E1E"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"
-                                Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="1"
-                                CornerRadius="3">
-                            <ContentPresenter HorizontalAlignment="Center"
-                          VerticalAlignment="Center"
-                          Margin="5"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#6600FF00"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#00FF00"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style Button Stop -->
-        <Style x:Key="StopButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Red"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#1E1E1E"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"
-                        Background="{TemplateBinding Background}" 
-                        BorderBrush="{TemplateBinding BorderBrush}" 
-                        BorderThickness="1"
-                        CornerRadius="3">
-                            <ContentPresenter HorizontalAlignment="Center"
-                  VerticalAlignment="Center"
-                  Margin="5"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#66FF0000"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#FF0000"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style Button Start and Stop -->
-        <Style x:Key="StartStopButtonStyle" TargetType="ToggleButton">
-            <Setter Property="Width" Value="80"/>
-            <Setter Property="Height" Value="80"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Grid>
-                            <!-- Triangle vert par défaut -->
-                            <Path x:Name="PlayIcon"
-                                  Data="M 0,0 L 20,10 L 0,20 Z"
-                                  Fill="LimeGreen"
-                                  Stroke="#1E1E1E"
-                                  StrokeThickness="1"
-                                  Stretch="Uniform"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"
-                                  Width="25"
-                                  Height="25"/>
-
-                            <!-- Carré rouge (caché par défaut) -->
-                            <Rectangle x:Name="StopIcon"
-                                       Fill="Red"
-                                       Stroke="#1E1E1E"
-                                       StrokeThickness="1"
-                                       Width="25"
-                                       Height="25"
-                                       Visibility="Collapsed"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"/>
-                        </Grid>
-
-                        <!-- Triggers pour changer d'état -->
-                        <ControlTemplate.Triggers>
-                            <!-- État CHECKED = STOP -->
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="PlayIcon" Property="Visibility" Value="Collapsed"/>
-                                <Setter TargetName="StopIcon" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-
-                            <!-- Effet Hover quand pas encore cliqué (START mode) -->
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="IsMouseOver" Value="True"/>
-                                    <Condition Property="IsChecked" Value="False"/>
-                                </MultiTrigger.Conditions>
-                                <Setter TargetName="PlayIcon" Property="Fill" Value="LimeGreen"/>
-                                <!-- vert clair -->
-                                <Setter TargetName="PlayIcon" Property="Stroke" Value="#AAFFAA"/>
-                                <!-- très clair -->
-                            </MultiTrigger>
-
-                            <!-- Effet Hover quand en mode STOP -->
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="IsMouseOver" Value="True"/>
-                                    <Condition Property="IsChecked" Value="True"/>
-                                </MultiTrigger.Conditions>
-                                <Setter TargetName="StopIcon" Property="Fill" Value="Red"/>
-                                <!-- rouge clair -->
-                                <Setter TargetName="StopIcon" Property="Stroke" Value="#FF9999"/>
-                                <!-- très clair -->
-                            </MultiTrigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style Slider with limit marker -->
-        <Style x:Key="SliderLimitStyle" TargetType="Slider">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Slider">
-                        <Grid>
-                            <!-- Barre de fond (gris clair) -->
-                            <Border Name="PART_TrackBackground"
-                            Height="6"
-                            CornerRadius="3"
-                            Background="Lavender"
-                            VerticalAlignment="Center"/>
-
-                            <!-- Barre de progression dynamique (bleu) -->
-                            <Border Name="PART_TrackFill"
-                                Height="6"
-                                CornerRadius="3"
-                                Background="#007ACC"
-                                VerticalAlignment="Center">
-                                <!-- Largeur de la barre bleu -->
-                                <Border.Width>
-                                    <MultiBinding Converter="{StaticResource SliderConverter}" ConverterParameter="Width">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Value"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Maximum"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ActualWidth"/>
-                                        <Binding ElementName="PART_Thumb" Path="ActualWidth"/>
-                                    </MultiBinding>
-                                </Border.Width>
-                                <!-- Décalage pour aligner la barre bleu -->
-                                <Border.Margin>
-                                    <MultiBinding Converter="{StaticResource SliderConverter}" ConverterParameter="Margin">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Value"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Maximum"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ActualWidth"/>
-                                    </MultiBinding>
-                                </Border.Margin>
-                            </Border>
-
-                            <!-- Barre gris foncé restricted zone -->
-                            <Border x:Name="RestrictedZone"
-                            Height="8"
-                            Background="#3E3E42"
-                            BorderBrush="#1E1E1E"
-                            BorderThickness="1"
-                            CornerRadius="0,3,3,0"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Right"
-                            Visibility="Visible"/>
-
-                            <!-- Limit marker gris foncé -->
-                            <Thumb x:Name="SafetyLimitMarker"
-                                   Width="7" Height="25"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Left"
-                                   DragDelta="SafetyLimitMarker_DragDelta">
-                                <Thumb.Template>
-                                    <ControlTemplate TargetType="Thumb">
-                                        <Border Width="7" Height="25"
-                                                Background="#3E3E42"
-                                                BorderBrush="#1E1E1E"
-                                                BorderThickness="1"
-                                                CornerRadius="3"/>
-                                    </ControlTemplate>
-                                </Thumb.Template>
-                            </Thumb>
-
-
-                            <!-- Gestion du Thumb -->
-                            <Track x:Name="PART_Track"
-                            Grid.Row="1">
-                                <Track.Thumb>
-                                    <Thumb x:Name="PART_Thumb"
-                                   Width="20" Height="20"
-                                   Background="#007ACC"
-                                   BorderBrush="Transparent"
-                                   BorderThickness="0">
-                                        <Thumb.Template>
-                                            <ControlTemplate TargetType="Thumb">
-                                                <Border Width="20" Height="20"
-                                                Background="#007ACC"
-                                                CornerRadius="10"
-                                                BorderBrush="Transparent"/>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                            </Track>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Style Slider -->
-        <Style TargetType="Slider">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Slider">
-                        <Grid>
-                            <!-- Barre de fond (gris clair) -->
-                            <Border Name="PART_TrackBackground"
-                                    Height="6"
-                                    CornerRadius="3"
-                                    Background="Lavender"
-                                    VerticalAlignment="Center"/>
-
-                            <!-- Barre de progression dynamique (bleu) -->
-                            <Border Name="PART_TrackFill"
-                                    Height="6"
-                                    CornerRadius="3"
-                                    Background="#007ACC"
-                                    VerticalAlignment="Center">
-                                <!-- Largeur de la barre bleu -->
-                                <Border.Width>
-                                    <MultiBinding Converter="{StaticResource SliderConverter}" ConverterParameter="Width">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Value"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Maximum"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ActualWidth"/>
-                                        <Binding ElementName="PART_Thumb" Path="ActualWidth"/>
-                                    </MultiBinding>
-                                </Border.Width>
-                                <!-- Décalage pour aligner la barre bleu -->
-                                <Border.Margin>
-                                    <MultiBinding Converter="{StaticResource SliderConverter}" ConverterParameter="Margin">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Value"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Maximum"/>
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ActualWidth"/>
-                                    </MultiBinding>
-                                </Border.Margin>
-                            </Border>
-
-                            <!-- Gestion du Thumb -->
-                            <Track x:Name="PART_Track"
-                                   Grid.Row="1">
-                                <Track.Thumb>
-                                    <Thumb x:Name="PART_Thumb"
-                                           Width="20" Height="20"
-                                           Background="#007ACC"
-                                           BorderBrush="Transparent"
-                                           BorderThickness="0">
-                                        <Thumb.Template>
-                                            <ControlTemplate TargetType="Thumb">
-                                                <Border Width="20" Height="20"
-                                                        Background="#007ACC"
-                                                        CornerRadius="10"
-                                                        BorderBrush="Transparent"/>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                            </Track>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        
-        <!-- Style TextBox-->
-        <Style TargetType="TextBox">
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="TextAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="Background" Value="#3E3E42"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#1E1E1E"/>
-        </Style>
-        
-        <!-- Style Label -->
-        <Style TargetType="Label">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="16"/>
-        </Style>
-        
-        <!-- Style TextBlock -->
-        <Style TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="16"/>
-        </Style>
-
-        <!-- Style Legend Graph -->
-        <Style TargetType="lvc:DefaultLegend">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="FontSize" Value="14"/>
-        </Style>
-
-
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Window.Resources>
 
 
@@ -493,11 +30,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Image Source="Images/laser_icon3.png" Width="32" Height="32" HorizontalAlignment="Center" Margin="2" Grid.Row="0"/>
+                            <Image Source="{DynamicResource LaserIcon}" Width="32" Height="32" Margin="2" Grid.Row="0"/>
                             <TextBlock Text="Laser" FontWeight="Bold" Grid.Row="1"/>
                         </Grid>
                     </TabItem.Header>
-                    <Grid Background="#2D2D30">
+                    <Grid Background="{StaticResource DarkBackground}">
 
                         <!-- First Separation between Title and the page-->
                         <Grid >
@@ -505,9 +42,9 @@
                                 <RowDefinition Height="45"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            
+
                             <!-- LASER Title -->
-                            <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
                             <TextBlock Text="LDX36000" FontSize="20" FontWeight="Bold"/>
 
                             <!-- Second separation between the settings (left) and Laser Sequence + Graph (right)-->
@@ -529,7 +66,6 @@
 
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
-                                        <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
                                         
                                         <!-- Laser Settings -->
                                         <Grid Grid.Row="0">
@@ -537,15 +73,15 @@
                                                 <RowDefinition Height="40"/>
                                                 <RowDefinition Height="*"/>
                                             </Grid.RowDefinitions>
-                                            
+
                                             <TextBlock Text="Settings" FontWeight="Bold" Grid.Row="0"/>
-                                            
+
                                             <Grid Grid.Row="1" Margin="0,0,0,10" VerticalAlignment="Center">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="200"/>
                                                     <RowDefinition Height="40"/>
                                                 </Grid.RowDefinitions>
-                                                
+
                                                 <Grid Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
@@ -580,18 +116,18 @@
                                                             Grid.Row="0"/>
 
                                                     <!-- Activation FAN -->
-                                                    <TextBlock Text="Fan" 
+                                                    <TextBlock Text="Cooling" 
                                                                HorizontalAlignment="Right"
                                                                Margin="0,0,10,0"
                                                                Grid.Column="0" 
                                                                Grid.Row="1"/>
-                                                    <Button x:Name="fanLaserButton"
+                                                    <Button x:Name="LaserCoolingButton"
                                                             Content="OFF"
                                                             Height="30"
                                                             Width="90"
                                                             HorizontalAlignment="Left"
                                                             Margin="10,0,0,0"
-                                                            Click="FanLaserButton_Click" 
+                                                            Click="LaserCoolingButton_Click" 
                                                             Grid.Column="1"
                                                             Grid.Row="1"/>
 
@@ -610,8 +146,8 @@
                                                               FontSize="14" 
                                                               Grid.Column="1" 
                                                               Grid.Row="2">
-                                                        <ComboBoxItem Content="Continue"/>
-                                                        <ComboBoxItem Content="Pulse"/>
+                                                        <ComboBoxItem Content="Continuous"/>
+                                                        <ComboBoxItem Content="Pulsed"/>
                                                         <ComboBoxItem Content="CW"/>
                                                         <ComboBoxItem Content="QCW"/>
                                                     </ComboBox>
@@ -661,7 +197,7 @@
                                                                  Width="70"
                                                                  PreviewTextInput="FloatNumberValidationTextBox" 
                                                                  TextChanged="TextBox_DecimalManager"
-                                                                 KeyDown="LaserTextBox_KeyDown"
+                                                                 KeyDown="LaserCurrentTextBox_KeyDown"
                                                                  TextWrapping="NoWrap"/>
                                                         <TextBlock Text="A" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
@@ -678,7 +214,7 @@
                                                 </Slider>
                                             </Grid>
                                         </Grid>
-                                        
+
                                         <!-- Laser Readbacks -->
                                         <Grid Grid.Row="1">
                                             <Grid.RowDefinitions>
@@ -700,7 +236,7 @@
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="40"/>
                                                         <ColumnDefinition Width="20"/>
-                                                        <ColumnDefinition Width="30"/>
+                                                        <ColumnDefinition Width="50"/>
                                                         <ColumnDefinition Width="20"/>
                                                     </Grid.ColumnDefinitions>
 
@@ -718,7 +254,7 @@
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="40"/>
                                                         <ColumnDefinition Width="20"/>
-                                                        <ColumnDefinition Width="30"/>
+                                                        <ColumnDefinition Width="50"/>
                                                         <ColumnDefinition Width="20"/>
                                                     </Grid.ColumnDefinitions>
 
@@ -736,7 +272,7 @@
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="40"/>
                                                         <ColumnDefinition Width="20"/>
-                                                        <ColumnDefinition Width="30"/>
+                                                        <ColumnDefinition Width="50"/>
                                                         <ColumnDefinition Width="20"/>
                                                     </Grid.ColumnDefinitions>
 
@@ -750,9 +286,10 @@
                                                 </Grid>
                                             </Grid>
                                         </Grid>
+                                       
                                     </Grid>
 
-                                    
+
                                 </Grid>
 
                                 <!-- Separation on the right between Laser Sequence and Graph -->
@@ -761,7 +298,7 @@
                                         <RowDefinition Height="125"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    
+
                                     <!-- Laser Sequence -->
                                     <StackPanel Orientation="Vertical" 
                                                 Height="125"
@@ -796,14 +333,14 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <!-- Laser Sequence -->
-                                    
+
                                     <!-- GRAPH -->
                                     <Grid Grid.Column="1" Grid.Row="1">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="*"/>
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
-                                        
+
                                         <!-- Laser Power GRAPH -->
                                         <lvc:CartesianChart Name="LaserGraph" LegendLocation="Top" Margin="10,10,10,0" Grid.Row="0">
                                             <lvc:CartesianChart.Series>
@@ -826,7 +363,7 @@
                         </Grid>
                     </Grid>
                 </TabItem>
-                
+
                 <!-- Monitoring Tab -->
                 <TabItem>
                     <TabItem.Header>
@@ -835,11 +372,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Image Source="/Images/monitoring_icon.png" Width="32" Height="32" HorizontalAlignment="Center" Margin="2" Grid.Row="0"/>
-                            <TextBlock Text="Monitoring" Foreground="White" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
+                            <Image Source="{DynamicResource MonitoringIcon}" Width="32" Height="32" Margin="2" Grid.Row="0"/>
+                            <TextBlock Text="Monitoring" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
                         </Grid>
                     </TabItem.Header>
-                    <Grid Background="#2D2D30">
+                    <Grid Background="{StaticResource DarkBackground}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="45"/>
@@ -847,14 +384,13 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
                             <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
                             <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
-                            
+
                             <TextBlock Text="Thermocouples Monitoring"
                                        FontSize="20"
                                        FontWeight="Bold"
-                                       Foreground="White"
                                        Margin="10"
                                        Grid.Row="0"/>
 
@@ -989,7 +525,7 @@
                         </Grid>
                     </Grid>
                 </TabItem>
-                
+
                 <!-- Oven Tab -->
                 <TabItem>
                     <TabItem.Header>
@@ -998,11 +534,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Image Source="Images/oven_icon.png" Width="32" Height="32" HorizontalAlignment="Center" Margin="2" Grid.Row="0"/>
-                            <TextBlock Text="Oven" Foreground="White" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
+                            <Image Source="{DynamicResource OvenIcon}" Width="32" Height="32" Margin="2" Grid.Row="0"/>
+                            <TextBlock Text="Oven" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
                         </Grid>
                     </TabItem.Header>
-                    <Grid Background="#2D2D30">
+                    <Grid Background="{StaticResource DarkBackground}">
                         <Grid>
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -1013,8 +549,8 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- Border on title -->
-                                <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
-                                <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
+                                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
+                                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
 
                                 <!-- Title Oven / Water Cooling -->
                                 <TextBlock Text="Oven" HorizontalAlignment="Left" Margin="12,0,0,0" FontSize="20" FontWeight="Bold" Grid.Row="0"/>
@@ -1032,13 +568,13 @@
                                     <!-- Oven Settings/Readbacks Section -->
                                     <Grid Grid.Column="0">
                                         <Grid.RowDefinitions>
-                                            <RowDefinition Height="0.55*"/>
-                                            <RowDefinition Height="0.45*"/>
+                                            <RowDefinition Height="170"/>
+                                            <RowDefinition Height="120"/>
                                         </Grid.RowDefinitions>
 
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
-
+                                        
                                         <!-- Oven Settings-->
                                         <Grid Grid.Row="0">
                                             <Grid.RowDefinitions>
@@ -1109,6 +645,7 @@
                                                         Minimum="0"
                                                         Maximum="100"
                                                         Width="150"
+                                                        ValueChanged ="Oven_Slider_Value_Changed"
                                                         Grid.Row="1">
                                                 </Slider>
 
@@ -1128,7 +665,7 @@
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="35"/>
                                                 </Grid.RowDefinitions>
-                                                
+
                                                 <!-- Get Water cooling Temperature -->
                                                 <Grid HorizontalAlignment="Center" Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
@@ -1146,9 +683,9 @@
                                                     <TextBlock x:Name="TReadOven" Text="0.0" FontSize="18" Foreground="{StaticResource myBlue}" Grid.Column="2"/>
                                                     <TextBlock Text="°C" FontSize ="18" Padding="5" Foreground="{StaticResource myBlue}" Grid.Column="3"/>
                                                 </Grid>
-
                                             </Grid>
                                         </Grid>
+
                                     </Grid>
 
                                     <!-- Oven GRAPH -->
@@ -1168,18 +705,19 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Column="1"/>
+                                    <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" VerticalAlignment="Top" Height="336" Grid.Column="1"/>
+                                    <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Column="2"/>
 
                                     <!-- Water Cooling Settings/Readbacks Section -->
                                     <Grid Grid.Column="0">
                                         <Grid.RowDefinitions>
-                                            <RowDefinition Height="0.55*"/>
-                                            <RowDefinition Height="0.45*"/>
+                                            <RowDefinition Height="170"/>
+                                            <RowDefinition Height="120"/>
                                         </Grid.RowDefinitions>
 
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
-
+                                        
                                         <!-- Water Cooling Settings-->
                                         <Grid Grid.Row="0">
                                             <Grid.RowDefinitions>
@@ -1249,6 +787,7 @@
                                                         Minimum="0"
                                                         Maximum="100"
                                                         Width="150"
+                                                        ValueChanged ="Water_Slider_Value_Changed"
                                                         Grid.Row="1">
                                                 </Slider>
                                             </Grid>
@@ -1268,6 +807,7 @@
                                                     <RowDefinition Height="35"/>
                                                     <RowDefinition Height="35"/>
                                                 </Grid.RowDefinitions>
+
                                                 <!-- Get Water cooling Temperature -->
                                                 <Grid HorizontalAlignment="Center" Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
@@ -1301,29 +841,31 @@
                                                     </TextBlock>
                                                     <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myGreen}" Grid.Column="1"/>
                                                     <TextBlock x:Name="TReadPeltier" Text="0.0" FontSize="18" Foreground="{StaticResource myGreen}" Grid.Column="2"/>
-                                                    <TextBlock Text="°C" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="3"/>
+                                                    <TextBlock Text="W" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="3"/>
                                                 </Grid>
-
                                             </Grid>
                                         </Grid>
 
                                     </Grid>
-                                    
+
                                     <!-- FLIR CAMERA-->
-                                    <Grid Grid.Column="1">
+                                    <Grid Grid.Column="1" VerticalAlignment="Top" Height="336">
                                         <Grid.RowDefinitions>
+                                            <RowDefinition Height="45"/>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
 
-                                        <Grid Grid.Row="0">
+                                        <TextBlock Text="Thermal Camera" FontWeight="Bold" Grid.Row="0"/>
+
+                                        <Grid Grid.Row="1">
                                             <!-- Border image -->
-                                            <Border BorderBrush="#1E1E1E" BorderThickness="3" Margin="12,12,12,0"/>
-                                            <Image Name="ThermalImage" Height="187" Margin="15,15,15,3" Stretch="Fill" MouseDown="ThermalImage_MouseDown"/>
+                                            <Border BorderBrush="#1E1E1E" BorderThickness="3" Margin="12,0,12,0"/>
+                                            <Image Name="ThermalImage" Height="187" Margin="15,3,15,3" Stretch="Fill" MouseDown="ThermalImage_MouseDown"/>
                                         </Grid>
 
                                         <!-- Get Pixel Temperature -->
-                                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Row="1">
+                                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Row="2">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="60"/>
                                                 <ColumnDefinition Width="20"/>
@@ -1354,12 +896,12 @@
 
 
                         </Grid>
-                        
+
 
 
                     </Grid>
                 </TabItem>
-                
+
                 <!-- Magnet Tab -->
                 <TabItem>
                     <TabItem.Header>
@@ -1368,11 +910,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Image Source="Images/magnet_icon.png" Width="32" Height="32" HorizontalAlignment="Center" Margin="2" Grid.Row="0"/>
-                            <TextBlock Text="Magnet" Foreground="White" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
+                            <Image Source="{DynamicResource MagnetIcon}" Width="32" Height="32" Margin="2" Grid.Row="0"/>
+                            <TextBlock Text="Magnet" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
                         </Grid>
                     </TabItem.Header>
-                    <Grid Background="#2D2D30">
+                    <Grid Background="{StaticResource DarkBackground}">
                         <Grid>
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -1383,8 +925,8 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- Border on title -->
-                                <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
-                                <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
+                                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
+                                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
 
                                 <!-- Title Poles / Shim Gradient -->
                                 <TextBlock Text="Poles" HorizontalAlignment="Left" Margin="12,0,0,0" FontSize="20" FontWeight="Bold" Grid.Row="0"/>
@@ -1402,8 +944,8 @@
                                     <!-- Poles Settings/Readbacks Section -->
                                     <Grid Grid.Column="0">
                                         <Grid.RowDefinitions>
-                                            <RowDefinition Height="0.55*"/>
-                                            <RowDefinition Height="0.45*"/>
+                                            <RowDefinition Height="170"/>
+                                            <RowDefinition Height="120"/>
                                         </Grid.RowDefinitions>
 
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
@@ -1458,6 +1000,7 @@
                                                         Width="150"
                                                         VerticalAlignment="Top"
                                                         Margin="0,15,0,0"
+                                                        ValueChanged="Poles_Slider_Value_Changed" 
                                                         Grid.Row="1">
                                                 </Slider>
                                             </Grid>
@@ -1537,8 +1080,8 @@
                                     <!-- Shim Gradient Settings/Readbacks Section -->
                                     <Grid Grid.Column="0">
                                         <Grid.RowDefinitions>
-                                            <RowDefinition Height="0.55*"/>
-                                            <RowDefinition Height="0.45*"/>
+                                            <RowDefinition Height="170"/>
+                                            <RowDefinition Height="120"/>
                                         </Grid.RowDefinitions>
 
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
@@ -1593,6 +1136,7 @@
                                                         Width="150"
                                                         VerticalAlignment="Top"
                                                         Margin="0,15,0,0"
+                                                        ValueChanged="ShimGrad_Slider_Value_Changed"
                                                         Grid.Row="1">
                                                 </Slider>
                                             </Grid>
@@ -1664,7 +1208,7 @@
                         </Grid>
                     </Grid>
                 </TabItem>
-                
+
                 <!-- TTL Tab -->
                 <TabItem>
                     <TabItem.Header>
@@ -1673,11 +1217,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Image Source="Images/TTL_icon.png" Width="32" Height="32" HorizontalAlignment="Center" Margin="2" Grid.Row="0"/>
-                            <TextBlock Text="TTL" Foreground="White" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
+                            <Image Source="{DynamicResource TTLIcon}" Width="32" Height="32" Margin="2" Grid.Row="0"/>
+                            <TextBlock Text="TTL" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Grid.Row="1"/>
                         </Grid>
                     </TabItem.Header>
-                    <Grid Background="#2D2D30">
+                    <Grid Background="{StaticResource DarkBackground}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="45"/>
@@ -1685,10 +1229,10 @@
                                 <RowDefinition Height="45"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            
+
                             <!-- Border on title -->
-                            <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
-                            <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
 
                             <!-- Border Content -->
                             <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
@@ -1706,41 +1250,34 @@
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="150"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock Text="Enable" Grid.Row="0" Grid.Column="1"/>
-                                <TextBlock Text="Pre Delay" Grid.Row="0" Grid.Column="2"/>
-                                <TextBlock Text="Pulse ON time" Grid.Row="0" Grid.Column="3"/>
-                                <TextBlock Text="Pulse OFF time" Grid.Row="0" Grid.Column="4"/>
-                                <TextBlock Text="number of Pulse" Grid.Row="0" Grid.Column="5"/>
-                                <TextBlock Text="Continuous Pulse" Grid.Row="0" Grid.Column="6"/>
-                                <TextBlock Text="Continuous ON" Grid.Row="0" Grid.Column="7"/>
+                                <TextBlock Text="Enable" Grid.Row="0" Grid.Column="2"/>
+                                <TextBlock Text="Pre Delay" Grid.Row="0" Grid.Column="3"/>
+                                <TextBlock Text="Pulse ON time" Grid.Row="0" Grid.Column="4"/>
+                                <TextBlock Text="Pulse OFF time" Grid.Row="0" Grid.Column="5"/>
+                                <TextBlock Text="number of Pulse" Grid.Row="0" Grid.Column="6"/>
+                                <TextBlock Text="Continuous Pulse" Grid.Row="0" Grid.Column="7"/>
+                                <TextBlock Text="Continuous ON" Grid.Row="0" Grid.Column="8"/>
 
-                                <TextBlock Text="TTL 1" FontWeight="Bold"  Grid.Row="1" Grid.Column="0"/>
-                                <TextBlock Text="TTL 2" FontWeight="Bold"  Grid.Row="2" Grid.Column="0"/>
+                                <TextBlock Text="TTL 1" FontWeight="Bold"  Grid.Row="1" Grid.Column="1"/>
+                                <TextBlock Text="TTL 2" FontWeight="Bold"  Grid.Row="2" Grid.Column="1"/>
 
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="1"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="1"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="6"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="6"/>
+                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="2"/>
+                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="2"/>
                                 <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="7"/>
                                 <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="7"/>
-
-                                <Grid Width="120" Margin="10,0,0,0" Grid.Row="1" Grid.Column="2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
-                                    <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
-                                </Grid>
+                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="8"/>
+                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="8"/>
 
                                 <Grid Width="120" Margin="10,0,0,0" Grid.Row="1" Grid.Column="3">
                                     <Grid.ColumnDefinitions>
@@ -1765,16 +1302,16 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="IntNumberValidationTextBox" TextWrapping="NoWrap"/>
+                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
-                                <Grid Width="120" Margin="10,0,0,0"  Grid.Row="2" Grid.Column="2">
+                                <Grid Width="120" Margin="10,0,0,0" Grid.Row="1" Grid.Column="6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox  Grid.Column="0" PreviewTextInput="IntNumberValidationTextBox" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
@@ -1805,6 +1342,15 @@
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
+                                <Grid Width="120" Margin="10,0,0,0"  Grid.Row="2" Grid.Column="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
+                                </Grid>
+
                             </Grid>
 
                             <Grid Grid.Row="3" VerticalAlignment="Center">
@@ -1815,26 +1361,23 @@
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="150"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock Text="Enable" Grid.Row="0" Grid.Column="1"/>
-                                <TextBlock Text="Pre Delay" Grid.Row="0" Grid.Column="2"/>
+                                <TextBlock Text="Enable" Grid.Row="0" Grid.Column="2"/>
+                                <TextBlock Text="Pre Delay" Grid.Row="0" Grid.Column="3"/>
 
-                                <TextBlock Text="TTL 1" FontWeight="Bold"  Grid.Row="1" Grid.Column="0"/>
-                                <TextBlock Text="TTL 2" FontWeight="Bold"  Grid.Row="2" Grid.Column="0"/>
+                                <TextBlock Text="TTL 1" FontWeight="Bold"  Grid.Row="1" Grid.Column="1"/>
+                                <TextBlock Text="TTL 2" FontWeight="Bold"  Grid.Row="2" Grid.Column="1"/>
 
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="1"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="1"/>
+                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="2"/>
+                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="2"/>
 
 
-                                <Grid Width="120" Margin="10,0,0,0"  Grid.Row="1" Grid.Column="2">
+                                <Grid Width="120" Margin="10,0,0,0"  Grid.Row="1" Grid.Column="3">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -1843,7 +1386,7 @@
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
-                                <Grid Width="120" Margin="10,0,0,0"  Grid.Row="2" Grid.Column="2">
+                                <Grid Width="120" Margin="10,0,0,0"  Grid.Row="2" Grid.Column="3">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -1857,16 +1400,19 @@
                     </Grid>
                 </TabItem>
             </TabControl>
-            
+
             <!-- Measurement START and STOP -->
-            <Grid Height="50" VerticalAlignment="Bottom" Margin="173,0,0,0" Background="#2D2D30">
+            <Grid Height="50" VerticalAlignment="Bottom" Margin="173,0,0,0" Background="{StaticResource DarkBackground}">
                 <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="200"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="20"/>
                         <ColumnDefinition Width="80"/>
-                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="310"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="200"/>
                     </Grid.ColumnDefinitions>
@@ -1882,23 +1428,48 @@
                                    Grid.Column="0" />
                         <local:LedControl x:Name="connectedStatus" 
                                           LedColor="Green" 
+                                          Height="50" 
+                                          Width="50" 
                                           IsOn="True" 
                                           Grid.Column="1"/>
                     </Grid>
 
+                    
                     <ToggleButton Style="{StaticResource StartStopButtonStyle}"
                                   x:Name="StartStopButton"
                                   Checked="StartButton_Click"
                                   VerticalAlignment="Center"
                                   Unchecked="StopButton_Click" 
                                   Grid.Column="2"/>
+
+                    <Border Width="2" 
+                            Height="25" 
+                            Background="{StaticResource TextColor}"
+                            Margin="5,0" 
+                            VerticalAlignment="Center"
+                            Grid.Column="3"/>
+
                     
                     <TextBlock x:Name="timerTextBlock" 
                                Text="00:00:00" 
-                               FontSize="20"
-                               Grid.Column="3"/>
+                               FontSize="18"
+                               Grid.Column="4"/>
 
-                    <Grid Grid.Column="5" Margin="0,0,50,0">
+                    <Border Width="2" 
+                            Height="25" 
+                            Background="{StaticResource TextColor}"
+                            Margin="5,0" 
+                            VerticalAlignment="Center"
+                            Grid.Column="5"/>
+
+
+                    <TextBlock x:Name="filenameTextBlock"
+                               Text=" FILE NAME :  "
+                               HorizontalAlignment="Left"
+                               Grid.Column="6"/>
+
+
+                    <Grid Grid.Column="8" Margin="0,0,50,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="50"/>
@@ -1908,18 +1479,25 @@
                                    FontWeight="Bold" 
                                    Grid.Column="0" />
                         <local:LedControl x:Name="interlockStatus" 
-                                          LedColor="Green" 
+                                          LedColor="Green"
+                                          Height="50" 
+                                          Width="50" 
                                           IsOn="False" 
                                           Grid.Column="1"/>
                     </Grid>
                 </Grid>
             </Grid>
-            
+
             <!-- List of important readbacks -->
             <Grid Width="172" Margin="2,360,0,0" HorizontalAlignment="Left">
                 <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="0,2,2,2"/>
                 <Grid>
-                    <Grid Margin="3,5,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="3,5,0,0" Grid.Row="0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="75"/>
                             <ColumnDefinition Width="45"/>
@@ -1936,31 +1514,31 @@
                             <RowDefinition Height="25"/>
                         </Grid.RowDefinitions>
 
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="2"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="2"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="2"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="2"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="2"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="5" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="5" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="5" Grid.Column="2"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="6" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="6" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="6" Grid.Column="2"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="7" Grid.Column="0"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="7" Grid.Column="1"/>
-                        <Border Background="#3E3E42" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="7" Grid.Column="2"/>
-                        
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="2"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="2"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="2"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="2"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="2"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="5" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="5" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="5" Grid.Column="2"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="6" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="6" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="6" Grid.Column="2"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="7" Grid.Column="0"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="7" Grid.Column="1"/>
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="7" Grid.Column="2"/>
+
                         <!-- Laser Current -->
                         <Grid Grid.Column="0" Grid.Row="1">
                             <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5,0,0,0">
@@ -2056,6 +1634,58 @@
 
                     </Grid>
 
+                    <Grid Grid.Row="1" Margin="3,10,4,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="25"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="0"/>
+                        <TextBlock Text="States" FontSize="14" Grid.Row="0"/>
+                        
+                        <Grid Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="25"/>
+                                <RowDefinition Height="25"/>
+                                <RowDefinition Height="25"/>
+                                <RowDefinition Height="25"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="0" Grid.Column="1"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="1" Grid.Column="1"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="2" Grid.Column="1"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="3" Grid.Column="1"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="0"/>
+                            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,0,1,1" Grid.Row="4" Grid.Column="1"/>
+
+                            <!-- Laser Active -->
+                            <TextBlock Text="Laser" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="0" Grid.Column="0"/>
+                            <local:LedControl x:Name="LaserActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="0" Grid.Column="1"/>
+
+                            <!-- Laser Cooling Active -->
+                            <TextBlock Text="Laser Cooling" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="1" Grid.Column="0"/>
+                            <local:LedControl x:Name="LaserCoolingActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="1" Grid.Column="1"/>
+
+                            <!-- Oven Heat Active -->
+                            <TextBlock Text="Oven Heat" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="2" Grid.Column="0"/>
+                            <local:LedControl x:Name="OvenActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="2" Grid.Column="1"/>
+
+                            <!-- Water Pump Active -->
+                            <TextBlock Text="Oven Cooling" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="3" Grid.Column="0"/>
+                            <local:LedControl x:Name="OvenCoolingActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="3" Grid.Column="1"/>
+                        </Grid>
+                    </Grid>
+
+                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="2"/>
                 </Grid>
             </Grid>
         </Grid>

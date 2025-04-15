@@ -41,8 +41,8 @@ namespace HyperGamma
             }
         }
 
-        
-        public void Connect()
+
+        public bool Connect()
         {
             try
             {
@@ -60,6 +60,7 @@ namespace HyperGamma
                 thermalImaging.SetImageTransferConfig(BrickletThermalImaging.IMAGE_TRANSFER_CALLBACK_HIGH_CONTRAST_IMAGE);
                 thermalImaging.SetResolution(BrickletThermalImaging.RESOLUTION_0_TO_6553_KELVIN);
 
+                return true;
 
             }
             catch
@@ -68,15 +69,20 @@ namespace HyperGamma
                 int height = 60;
                 byte[] blackImage = new byte[width * height * 3]; // Image noire en RGB
                 ImageUpdated?.Invoke(blackImage);
+
+                return false;
             }
-                
+
 
         }
         // Callback qui reçoit les images et les envoie à l'interface WPF
         private void HighContrastImageCB(BrickletThermalImaging sender, byte[] image)
         {
-            byte[] rgbImage = ConvertToRGBWithPalette(image);
-            ImageUpdated?.Invoke(rgbImage);
+            if (image != null)
+            {
+                byte[] rgbImage = ConvertToRGBWithPalette(image);
+                ImageUpdated?.Invoke(rgbImage);
+            }
         }
         private byte[] ConvertToRGBWithPalette(byte[] grayscaleImage)
         {
@@ -89,7 +95,7 @@ namespace HyperGamma
                 // Appliquer la palette thermique
                 rgbImage[i * 3] = paletteR[gray];
                 rgbImage[i * 3 + 1] = paletteG[gray];
-                rgbImage[i * 3 + 2] = paletteB[gray]; 
+                rgbImage[i * 3 + 2] = paletteB[gray];
             }
 
             return rgbImage;
