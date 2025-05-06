@@ -108,3 +108,10 @@ C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\obj\Debug\Hype
 C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\obj\Debug\HyperGamma.pdb
 C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\obj\Debug\Styles\DarkTheme.baml
 C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\obj\Debug\Styles\LightTheme.baml
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\bin\Debug\Microsoft.Win32.SystemEvents.dll
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\bin\Debug\System.Drawing.Common.dll
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\bin\Debug\Microsoft.Win32.SystemEvents.xml
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\bin\Debug\System.Drawing.Common.pdb
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\bin\Debug\System.Drawing.Common.xml
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\bin\Debug\System.Numerics.Vectors.dll
+C:\Users\christia.doimo\Documents\GitHub\hypergammagui\HyperGamma\bin\Debug\System.Numerics.Vectors.xml

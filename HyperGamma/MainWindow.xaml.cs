@@ -76,6 +76,8 @@ namespace HyperGamma
             { "TC8", "TC8" },
         };
 
+        private int thermalFrameCounter = 0;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -577,6 +579,7 @@ namespace HyperGamma
                     }
                     if (communicationState)
                     {
+                        Console.WriteLine("Communicate");
                         if (i == 0)
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:CURR:GET?"]));
@@ -915,19 +918,32 @@ namespace HyperGamma
         }
         private void UpdateThermalImage(byte[] image) // Display the thermal image
         {
+            thermalFrameCounter++;
+            if (thermalFrameCounter % 2 != 0)
+                return; // I
+
             int width = 80;
             int height = 60;
             int stride = width * 3; // 3 canaux (RGB)
+
+            float scale = 8f;
+            float pushStrength = 1f;
+            float pushGradStrength = 1f;
+
+            byte[] upscaledImage = ThermalUpscaler.UpscaleImage(image, width, height, scale, pushStrength, pushGradStrength);
+            int newWidth = (int)(width * scale);
+            int newHeight = (int)(height * scale);
+            int newstride = newWidth * 3;
 
             Dispatcher.Invoke(() =>
             {
                 if (thermalBitmap == null)
                 {
-                    thermalBitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Rgb24, null);
+                    thermalBitmap = new WriteableBitmap(newWidth, newHeight, 96, 96, PixelFormats.Rgb24, null);
                     ThermalImage.Source = thermalBitmap;
                 }
 
-                thermalBitmap.WritePixels(new Int32Rect(0, 0, width, height), image, stride, 0);
+                thermalBitmap.WritePixels(new Int32Rect(0, 0, newWidth, newHeight), upscaledImage, newstride, 0);
             });
         }
         private void ThermalImage_MouseDown(object sender, MouseButtonEventArgs e)
@@ -1016,11 +1032,17 @@ namespace HyperGamma
                 {
                     LaserCoolingButton.Content = "ON";
                     LaserCoolingButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    LaserCoolingActive.LedColor = Colors.Green;
                 }
                 else
                 {
                     LaserCoolingButton.Content = "OFF";
                     LaserCoolingButton.Background = (Brush)this.Resources["GreyBackground"];
+                    LaserCoolingActive.LedColor = Colors.Red;
+                    isLaserOn = false;
+                    laserButton.Content = "OFF";
+                    laserButton.Background = (Brush)this.Resources["GreyBackground"];
+                    LaserActive.LedColor = Colors.Red;
                 }
             }
         }
@@ -1046,11 +1068,13 @@ namespace HyperGamma
                     {
                         laserButton.Content = "ON";
                         laserButton.Background = (Brush)this.Resources["myDarkBlue"];
+                        LaserActive.LedColor = Colors.Green;
                     }
                     else
                     {
                         laserButton.Content = "OFF";
                         laserButton.Background = (Brush)this.Resources["GreyBackground"];
+                        LaserActive.LedColor = Colors.Red;
                     }
                 }
             }
@@ -1076,11 +1100,13 @@ namespace HyperGamma
                 {
                     heatButton.Content = "ON";
                     heatButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    OvenActive.LedColor = Colors.Green;
                 }
                 else
                 {
                     heatButton.Content = "OFF";
                     heatButton.Background = (Brush)this.Resources["GreyBackground"];
+                    OvenActive.LedColor = Colors.Red;
                 }
             }
         }
@@ -1105,11 +1131,13 @@ namespace HyperGamma
                 {
                     waterPumpButton.Content = "ON";
                     waterPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    OvenCoolingActive.LedColor = Colors.Green;
                 }
                 else
                 {
                     waterPumpButton.Content = "OFF";
                     waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
+                    OvenCoolingActive.LedColor = Colors.Red;
                 }
             }
         }
