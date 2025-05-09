@@ -48,8 +48,9 @@ namespace HyperGamma
         private int measurementTimer = 0;
 
         private GammaSCPI gammaCOMMS;
-        private bool communicationState;
         private bool cameraConnected;
+
+        private laserGPIB ldx36000;
 
         private Logger dataLogger;
 
@@ -82,10 +83,14 @@ namespace HyperGamma
         {
             InitializeComponent();
 
-            // Communication Initialization
+            // Arduino Communication Initialization
             gammaCOMMS = new GammaSCPI();
-            communicationState = gammaCOMMS.Init("COM7", 115200);
-            gammaCOMMS.ConnectionStatusChanged += OnConnectionStatusChanged;
+            gammaCOMMS.Init("COM7", 115200);
+
+            // Laser Communication Initialization
+            ldx36000 = new laserGPIB();
+            ldx36000.Init();
+            LaserModeComboBox.SelectedIndex = 1;
 
             // Thermic Camera Initialization
             cameraManager = new ThermalCameraManager();
@@ -405,25 +410,6 @@ namespace HyperGamma
                               $"MGNT:TC3:SET {double.Parse(shimGradTempTextBox.Text):F1};" +
                               $"MGNT:TC4:SET {double.Parse(shimGradTempTextBox.Text):F1};");
         }
-        private void OnConnectionStatusChanged(bool isConnected)
-        {
-            Dispatcher.Invoke(() =>
-            {
-                communicationState = isConnected;
-
-                connectedStatus.IsOn = isConnected;
-
-                // Optionnel : tu peux afficher un message ou changer une LED dans l’UI
-                if (!isConnected)
-                {
-                    Console.WriteLine("Arduino déconnecté !");
-                }
-                else
-                {
-                    Console.WriteLine("Arduino reconnecté !");
-                }
-            });
-        }
         private void ConfigureGraph(CartesianChart chart, string title) // configure graph in observable point
         {
             chart.Series = new SeriesCollection
@@ -474,8 +460,10 @@ namespace HyperGamma
                 laserButton.IsEnabled = false;
                 laserButton.Opacity = 0.4;
             }
-            if (communicationState)
+            if (gammaCOMMS.Connected)
             {
+                arduinoConnectedStatus.IsOn = true;
+
                 // Check if the laser is active
                 if (gammaCOMMS.data["LAS:STATE:GET?"] == 1)
                 {
@@ -540,6 +528,10 @@ namespace HyperGamma
                     OvenCoolingActive.LedColor = Colors.Red;
                 }
             }
+            else
+            {
+                arduinoConnectedStatus.IsOn = false;
+            }
         }
         private void GraphAcquisition(object sender, EventArgs e) // All graph acquisition
         {
@@ -577,43 +569,44 @@ namespace HyperGamma
                     {
                         values.RemoveAt(0);
                     }
-                    if (communicationState)
+                    if (i == 0)
                     {
-                        Console.WriteLine("Communicate");
-                        if (i == 0)
+                        if (ldx36000.Connected)
                         {
-                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:CURR:GET?"]));
+                            values.Add(new ObservablePoint(elapsedSeconds, float.Parse(ldx36000.RB_laserCurrentPhotoDiode)));
                             IReadLaser.Text = gammaCOMMS.data["LAS:CURR:GET?"].ToString("F1");
                         }
-                        else if (i == 1)
+                        else
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomCurrent));
+                            IReadLaser.Text = gammaCOMMS.data["LAS:CURR:GET?"].ToString("F1");
+                        }
+                    }
+                    else if (i == 1)
+                    {
+                        if (ldx36000.Connected)
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
                         }
-                        else if (i == 2)
+                        else
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
+                        }
+                    }
+                    else if (i == 2)
+                    {
+                        if (gammaCOMMS.Connected)
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:PELT:GET?"]));
                             PReadLaser.Text = gammaCOMMS.data["LAS:PELT:GET?"].ToString("F1");
-
                         }
-                    }
-                    else
-                    {
-                        if (i == 0)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomCurrent));
-                            IReadLaser.Text = randomCurrent.ToString("F1");
-                        }
-                        else if (i == 1)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
-                        }
-                        else if (i == 2)
+                        else
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, randomPower));
                             PReadLaser.Text = randomPower.ToString("F1");
-
                         }
                     }
+                    
                 }
             }
             // TEMPERATURE LASER GRAPH
@@ -625,7 +618,7 @@ namespace HyperGamma
                 {
                     values.RemoveAt(0);
                 }
-                if (communicationState)
+                if (gammaCOMMS.Connected)
                 {
                     values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:TC1:GET?"]));
                     TReadLaser.Text = gammaCOMMS.data["LAS:TC1:GET?"].ToString("F1");
@@ -679,7 +672,7 @@ namespace HyperGamma
                         values.RemoveAt(0);
                     }
 
-                    if (communicationState)
+                    if (gammaCOMMS.Connected)
                     {
                         if (gammaCOMMS.data.ContainsKey(key))
                         {
@@ -707,7 +700,7 @@ namespace HyperGamma
                     }
                     if (i == 0)
                     {
-                        if (communicationState)
+                        if (gammaCOMMS.Connected)
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["OVEN:TC1:GET?"]));
                             TReadOven.Text = gammaCOMMS.data["OVEN:TC1:GET?"].ToString("F1");
@@ -742,7 +735,7 @@ namespace HyperGamma
                     }
                     if (i == 0)
                     {
-                        if (communicationState)
+                        if (gammaCOMMS.Connected)
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["WTCOOL:TC1:GET?"]));
                             TReadWater.Text = gammaCOMMS.data["WTCOOL:TC1:GET?"].ToString("F1");
@@ -776,7 +769,7 @@ namespace HyperGamma
                     {
                         values.RemoveAt(0);
                     }
-                    if (communicationState)
+                    if (gammaCOMMS.Connected)
                     {
                         if (i == 0)
                         {
@@ -825,7 +818,7 @@ namespace HyperGamma
                     {
                         values.RemoveAt(0);
                     }
-                    if (communicationState)
+                    if (gammaCOMMS.Connected)
                     {
                         if (i == 0)
                         {
@@ -866,7 +859,7 @@ namespace HyperGamma
             if (measurement)
             {
                 filenameTextBlock.Text = $" FILE NAME :  {dataLogger.filename}";
-                if (communicationState)
+                if (gammaCOMMS.Connected)
                 {
                     // Save data into log file
                     dataLogger.LogData("Time (s)", measurementTimer);
@@ -926,7 +919,7 @@ namespace HyperGamma
             int height = 60;
             int stride = width * 3; // 3 canaux (RGB)
 
-            float scale = 8f;
+            float scale = 6f;
             float pushStrength = 1f;
             float pushGradStrength = 1f;
 
@@ -996,6 +989,8 @@ namespace HyperGamma
                               "OVEN:HT:SET 0;" +
                               "WTCOOL:WTP1:SET 0;" +
                               "WTCOOL:WTP2:SET 0;");
+            gammaCOMMS.Close();
+            ldx36000.Closedown();
             cameraManager.Disconnect();
             base.OnClosed(e);
 
@@ -1014,7 +1009,7 @@ namespace HyperGamma
         }
         private void LaserCoolingButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the fan
         {
-            if (communicationState)
+            if (gammaCOMMS.Connected)
             {
                 if (!isLaserCoolingOn)
                 {
@@ -1050,7 +1045,7 @@ namespace HyperGamma
         {
             if (isLaserCoolingOn)
             {
-                if (communicationState)
+                if (gammaCOMMS.Connected)
                 {
                     if (!isLaserOn)
                     {
@@ -1081,7 +1076,7 @@ namespace HyperGamma
         }
         private void HeatButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the heat
         {
-            if (communicationState)
+            if (gammaCOMMS.Connected)
             {
                 if (!isHeatOn)
                 {
@@ -1112,7 +1107,7 @@ namespace HyperGamma
         }
         private void WaterPumpButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the water pump
         {
-            if (communicationState)
+            if (gammaCOMMS.Connected)
             {
                 if (!isWaterPumpOn)
                 {

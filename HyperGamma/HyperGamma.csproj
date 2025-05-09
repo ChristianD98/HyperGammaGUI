@@ -78,6 +78,7 @@
     </ApplicationDefinition>
     <Compile Include="Classes\GammaSCPI.cs" />
     <Compile Include="Classes\ImageProcess.cs" />
+    <Compile Include="Classes\laserGPIB.cs" />
     <Compile Include="Classes\Logger.cs" />
     <Compile Include="Classes\ThermalUpscaler.cs" />
     <Compile Include="Classes\ThermalCameraManager.cs" />

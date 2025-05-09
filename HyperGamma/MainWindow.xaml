@@ -1426,7 +1426,7 @@
                         <TextBlock Text="CONNECTED"
                                    FontWeight="Bold"
                                    Grid.Column="0" />
-                        <local:LedControl x:Name="connectedStatus" 
+                        <local:LedControl x:Name="arduinoConnectedStatus" 
                                           LedColor="Green" 
                                           Height="50" 
                                           Width="50" 

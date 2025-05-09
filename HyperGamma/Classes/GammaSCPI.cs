@@ -17,11 +17,9 @@ namespace HyperGamma.Classes
     {
         private SerialPort _serialPort;
         private System.Threading.Timer _commTimer;
-        private System.Threading.Timer _reconnectTimer;
         private string _portName;
         private int _baudRate;
-        public event Action<bool> ConnectionStatusChanged;
-        private bool _isConnected = false;
+        public bool Connected = false;
 
 
         string fullMessage =
@@ -72,17 +70,16 @@ namespace HyperGamma.Classes
 
         public Dictionary<string, double> data = new Dictionary<string, double>();
         private string _tempCommand = null;
-        private string messageToSend;
 
 
-        public bool Init(string portName, int baudRate = 115200)
+        public void Init(string portName, int baudRate = 115200)
         {
             _portName = portName;
             _baudRate = baudRate;
-            return TryOpenPort();
+            TryOpenPort();
         }
 
-        private bool TryOpenPort()
+        private void TryOpenPort()
         {
             try
             {
@@ -104,42 +101,21 @@ namespace HyperGamma.Classes
                     WriteTimeout = 1000
                 };
                 _serialPort.Open();
-                UpdateConnectionStatus(true);
+                Connected = true;
 
                 _commTimer = new System.Threading.Timer(commTimerFunc, null, 0, 100);
                 Console.WriteLine("Port série ouvert.");
-                return true;
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Erreur ouverture port : " + ex.Message);
-                StartReconnectLoop();
-                return false;
             }
-        }
-
-        private void StartReconnectLoop()
-        {
-            UpdateConnectionStatus(false);
-            StopTimer();
-
-            _reconnectTimer = new System.Threading.Timer(_ =>
-            {
-                Console.WriteLine("Tentative de reconnexion...");
-                if (TryOpenPort())
-                {
-                    _reconnectTimer?.Change(Timeout.Infinite, Timeout.Infinite); // Stop reconnexion
-                    _reconnectTimer?.Dispose();
-                    _reconnectTimer = null;
-                }
-            }, null, 2000, 2000); // Toutes les 2 secondes
         }
 
         private void commTimerFunc(object state)
         {
             if (_serialPort == null || !_serialPort.IsOpen)
             {
-                StartReconnectLoop();
                 return;
             }
             try
@@ -205,13 +181,10 @@ namespace HyperGamma.Classes
             catch (ObjectDisposedException)
             {
                 Console.WriteLine("Timer déclenché alors que l'objet est déjà supprimé.");
-                StartReconnectLoop();
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Erreur dans commTimerFunc : " + ex.Message);
-                UpdateConnectionStatus(false);
-                StartReconnectLoop();
             }
         }
 
@@ -226,14 +199,6 @@ namespace HyperGamma.Classes
             catch (ObjectDisposedException)
             {
                 // Silencieusement ignorer
-            }
-        }
-        private void UpdateConnectionStatus(bool newStatus)
-        {
-            if (_isConnected != newStatus)
-            {
-                _isConnected = newStatus;
-                ConnectionStatusChanged?.Invoke(_isConnected);
             }
         }
 
@@ -266,8 +231,7 @@ namespace HyperGamma.Classes
                 catch (Exception ex)
                 {
                     Console.WriteLine("Erreur SendCommand : " + ex.Message);
-                    UpdateConnectionStatus(false);
-                    StartReconnectLoop();
+                    Connected = false;
                 }
             }
         }
@@ -283,8 +247,6 @@ namespace HyperGamma.Classes
             catch (Exception ex)
             {
                 Console.WriteLine("Erreur ReadReply : " + ex.Message);
-                UpdateConnectionStatus(false);
-                StartReconnectLoop();
             }
             return null;
         }
