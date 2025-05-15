@@ -145,11 +145,12 @@
                                                               Margin="10,0,0,0"
                                                               FontSize="14" 
                                                               Grid.Column="1" 
-                                                              Grid.Row="2">
-                                                        <ComboBoxItem Content="Continuous"/>
-                                                        <ComboBoxItem Content="Pulsed"/>
+                                                              Grid.Row="2"
+                                                              SelectionChanged="LaserMode_SelectionChanged">
                                                         <ComboBoxItem Content="CW"/>
-                                                        <ComboBoxItem Content="QCW"/>
+                                                        <ComboBoxItem Content="HPULSE"/>
+                                                        <ComboBoxItem Content="PULSE"/>
+                                                        <ComboBoxItem Content="TRIG"/>
                                                     </ComboBox>
 
 
@@ -1494,9 +1495,12 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
+
+                    <!-- values readbacks -->
                     <Grid Margin="3,5,0,0" Grid.Row="0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="75"/>
@@ -1634,6 +1638,8 @@
 
                     </Grid>
 
+                    
+                    <!-- States readbacks -->
                     <Grid Grid.Row="1" Margin="3,10,4,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="25"/>
@@ -1669,7 +1675,7 @@
 
                             <!-- Laser Active -->
                             <TextBlock Text="Laser" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="0" Grid.Column="0"/>
-                            <local:LedControl x:Name="LaserActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="0" Grid.Column="1"/>
+                            <local:LedControl x:Name="LaserActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="0" Grid.Column="1" Margin="20,0,20,0" VerticalAlignment="Top"/>
 
                             <!-- Laser Cooling Active -->
                             <TextBlock Text="Laser Cooling" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="1" Grid.Column="0"/>
@@ -1685,7 +1691,34 @@
                         </Grid>
                     </Grid>
 
-                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="2"/>
+                    <Grid Grid.Row="2" Margin="0,20,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="35"/>
+                            <RowDefinition Height="35"/>
+                        </Grid.RowDefinitions>
+
+                        <Button x:Name="connection" FontWeight="Bold" Height="35" Width="120" Content="Connection" Click="ConnectionButton" Grid.Row="0"/>
+                        
+                        <Grid Grid.Row="1" HorizontalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="COM"
+                                       FontSize="12"
+                                       Grid.Column="0"/>
+                            <ComboBox x:Name="comboBoxPorts"
+                                        VerticalAlignment="Center"
+                                        Width="80"
+                                        Margin="10,0,0,0"
+                                        FontSize="12" 
+                                        Grid.Column="1">
+                            </ComboBox>
+                        </Grid>
+                        
+                    </Grid>
+                    
+                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="3"/>
                 </Grid>
             </Grid>
         </Grid>

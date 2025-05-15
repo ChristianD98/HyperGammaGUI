@@ -70,6 +70,7 @@ namespace HyperGamma.Classes
 
         public Dictionary<string, double> data = new Dictionary<string, double>();
         private string _tempCommand = null;
+        private const int ExpectedKeyCount = 44;
 
 
         public void Init(string portName, int baudRate = 115200)
@@ -101,7 +102,7 @@ namespace HyperGamma.Classes
                     WriteTimeout = 1000
                 };
                 _serialPort.Open();
-                Connected = true;
+                //Connected = true;
 
                 _commTimer = new System.Threading.Timer(commTimerFunc, null, 0, 100);
                 Console.WriteLine("Port série ouvert.");
@@ -176,6 +177,11 @@ namespace HyperGamma.Classes
                     {
                         Console.WriteLine($"Exception pour {key} avec [{valueString}] : {ex.Message}");
                     }
+                }
+                if (!Connected && data.Count >= ExpectedKeyCount)
+                {
+                    Connected = true;
+                    Console.WriteLine("GammaSCPI prêt : dictionnaire rempli.");
                 }
             }
             catch (ObjectDisposedException)

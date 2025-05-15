@@ -25,6 +25,7 @@ using System.Windows.Media.Media3D;
 using Tinkerforge;
 using System.Diagnostics;
 using System.Threading;
+using System.IO.Ports;
 
 namespace HyperGamma
 {
@@ -85,12 +86,12 @@ namespace HyperGamma
 
             // Arduino Communication Initialization
             gammaCOMMS = new GammaSCPI();
-            gammaCOMMS.Init("COM7", 115200);
+            LoadAvailablePorts();
+            
 
             // Laser Communication Initialization
             ldx36000 = new laserGPIB();
             ldx36000.Init();
-            LaserModeComboBox.SelectedIndex = 1;
 
             // Thermic Camera Initialization
             cameraManager = new ThermalCameraManager();
@@ -187,6 +188,29 @@ namespace HyperGamma
             });
             ConfigureGraph(TemperatureGraph, "Temperature (°C)");
             TemperatureGraph.AxisX.Add(CreateTimeAxis(true, true));
+            TemperatureGraph.Series = new SeriesCollection
+            {
+                new LineSeries
+                {
+                    Title = "T_thorlabs",
+                    Values = new ChartValues<ObservablePoint> { },
+                    Stroke = blueStroke,
+                    Fill = blueFill,
+                    ScalesYAt = 0,
+                    PointGeometry = null,
+                    LineSmoothness = 0,
+                },
+                new LineSeries
+                {
+                    Title = "T_tc",
+                    Values = new ChartValues<ObservablePoint>(),
+                    Stroke = blueStroke,
+                    Fill = blueFill,
+                    ScalesYAt = 0,
+                    PointGeometry = null,
+                    LineSmoothness = 0,
+                },
+            };
 
             // Onglet monitoring
             ConfigureGraph(TC1Graph, "TC1"); // TC1
@@ -410,6 +434,26 @@ namespace HyperGamma
                               $"MGNT:TC3:SET {double.Parse(shimGradTempTextBox.Text):F1};" +
                               $"MGNT:TC4:SET {double.Parse(shimGradTempTextBox.Text):F1};");
         }
+        private void LoadAvailablePorts()
+        {
+            string[] ports = SerialPort.GetPortNames(); // e.g., ["COM1", "COM3", "COM5"]
+            comboBoxPorts.ItemsSource = ports;
+        }
+        protected override void OnClosed(EventArgs e) // Disconnect the camera when we close the window
+        {
+            gammaCOMMS.AddCmd("LAS:STATE:SET 0;" +
+                              "LAS:CURR:SET 0;" +
+                              "LAS:FAN1:SET 0;" +
+                              "LAS:FAN2:SET 0;" +
+                              "OVEN:HT:SET 0;" +
+                              "WTCOOL:WTP1:SET 0;" +
+                              "WTCOOL:WTP2:SET 0;");
+            gammaCOMMS.Close();
+            ldx36000.Closedown();
+            cameraManager.Disconnect();
+            base.OnClosed(e);
+
+        }
         private void ConfigureGraph(CartesianChart chart, string title) // configure graph in observable point
         {
             chart.Series = new SeriesCollection
@@ -460,26 +504,33 @@ namespace HyperGamma
                 laserButton.IsEnabled = false;
                 laserButton.Opacity = 0.4;
             }
-            if (gammaCOMMS.Connected)
+            if (ldx36000.Connected)
             {
-                arduinoConnectedStatus.IsOn = true;
+                LaserActive.LedColor = Colors.Green;
 
                 // Check if the laser is active
-                if (gammaCOMMS.data["LAS:STATE:GET?"] == 1)
+                if (ldx36000.RB_laserOut == "1")
                 {
                     isLaserOn = true;
                     laserButton.Content = "ON";
                     laserButton.Background = (Brush)this.Resources["myDarkBlue"];
                     LaserActive.LedColor = Colors.Green;
                 }
-                else if (gammaCOMMS.data["LAS:STATE:GET?"] == 0)
+                else if (ldx36000.RB_laserOut == "0")
                 {
                     isLaserOn = false;
                     laserButton.Content = "OFF";
                     laserButton.Background = (Brush)this.Resources["GreyBackground"];
                     LaserActive.LedColor = Colors.Red;
                 }
-
+            }
+            else
+            {
+                LaserActive.LedColor = Colors.Red;
+            }
+            if (gammaCOMMS.Connected)
+            {
+                arduinoConnectedStatus.IsOn = true;
                 // Check if the laser fan is active
                 if ((gammaCOMMS.data["LAS:FAN1:GET?"] == 1) && (gammaCOMMS.data["LAS:FAN2:GET?"] == 1))
                 {
@@ -527,6 +578,18 @@ namespace HyperGamma
                     waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
                     OvenCoolingActive.LedColor = Colors.Red;
                 }
+
+                // Check if the interlock is active
+                if (gammaCOMMS.data["SAFE:INTLCK1:GET?"] == 1)
+                {
+                    interlockStatus.IsOn = true;
+                    ldx36000.QueueCommand("LAS:OUT 0");
+                    isLaserOn = false;
+                }
+                else if (gammaCOMMS.data["SAFE:INTLCK1:GET?"] == 0)
+                {
+                    interlockStatus.IsOn = false;
+                }
             }
             else
             {
@@ -541,7 +604,8 @@ namespace HyperGamma
             Random rand = new Random();
             int randomCurrent = rand.Next(10, 30);
             int randomPower = rand.Next(50, 150);
-            int randomLaserTemp = rand.Next(30, 70);
+            int randomLaserTempThorlabs = rand.Next(30, 70);
+            int randomLaserTempTC = rand.Next(30, 70);
             int randomTC1 = rand.Next(30, 70);
             int randomTC2 = rand.Next(30, 70);
             int randomTC3 = rand.Next(30, 70);
@@ -574,24 +638,19 @@ namespace HyperGamma
                         if (ldx36000.Connected)
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, float.Parse(ldx36000.RB_laserCurrentPhotoDiode)));
-                            IReadLaser.Text = gammaCOMMS.data["LAS:CURR:GET?"].ToString("F1");
+                            IReadLaser.Text = ldx36000.RB_laserCurrentPhotoDiode;
                         }
                         else
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, randomCurrent));
-                            IReadLaser.Text = gammaCOMMS.data["LAS:CURR:GET?"].ToString("F1");
+                            IReadLaser.Text = randomCurrent.ToString("F1");
                         }
                     }
                     else if (i == 1)
                     {
-                        if (ldx36000.Connected)
-                        {
+
                             values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
-                        }
-                        else
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, laserSlider.Value));
-                        }
+
                     }
                     else if (i == 2)
                     {
@@ -600,11 +659,11 @@ namespace HyperGamma
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:PELT:GET?"]));
                             PReadLaser.Text = gammaCOMMS.data["LAS:PELT:GET?"].ToString("F1");
                         }
-                        else
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomPower));
-                            PReadLaser.Text = randomPower.ToString("F1");
-                        }
+                        //else
+                        //{
+                        //    values.Add(new ObservablePoint(elapsedSeconds, randomPower));
+                        //    PReadLaser.Text = randomPower.ToString("F1");
+                        //}
                     }
                     
                 }
@@ -612,24 +671,41 @@ namespace HyperGamma
             // TEMPERATURE LASER GRAPH
             if (TemperatureGraph.Series.Count > 0)
             {
-                var series = TemperatureGraph.Series[0];
-                var values = (ChartValues<ObservablePoint>)series.Values;
-                if (values.Count > maxDataPoints)
+                for (int i = 0; i < TemperatureGraph.Series.Count; i++)
                 {
-                    values.RemoveAt(0);
+                    var series = TemperatureGraph.Series[i];
+                    var values = (ChartValues<ObservablePoint>)series.Values;
+                    if (values.Count > maxDataPoints)
+                    {
+                        values.RemoveAt(0);
+                    }
+                    if (i == 0)
+                    {
+                        if (ldx36000.Connected)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, float.Parse(ldx36000.RB_laserTemperature)));
+                            TReadLaser.Text = gammaCOMMS.data["LAS:TC1:GET?"].ToString("F1");
+                        }
+                        else
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, randomLaserTempThorlabs));
+                            TReadLaser.Text = randomLaserTempThorlabs.ToString("F1");
+                        }
+                    }
+                    else if (i == 1)
+                    {
+                        if (gammaCOMMS.Connected)
+                        {
+                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:TC1:GET?"]));
+                            TReadLaser.Text = gammaCOMMS.data["LAS:TC1:GET?"].ToString("F1");
+                        }
+                        //else
+                        //{
+                        //    values.Add(new ObservablePoint(elapsedSeconds, randomLaserTempTC));
+                        //    TReadLaser.Text = randomLaserTempTC.ToString("F1");
+                        //}
+                    }
                 }
-                if (gammaCOMMS.Connected)
-                {
-                    values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:TC1:GET?"]));
-                    TReadLaser.Text = gammaCOMMS.data["LAS:TC1:GET?"].ToString("F1");
-                }
-                else
-                {
-                    values.Add(new ObservablePoint(elapsedSeconds, randomLaserTemp));
-                    TReadLaser.Text = randomLaserTemp.ToString("F1");
-                }
-
-
             }
 
             // TC MONITORING GRAPH
@@ -679,11 +755,11 @@ namespace HyperGamma
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data[key]));
                         }
                     }
-                    else
-                    {
-                        double randomValue = rand.Next(30, 70);
-                        values.Add(new ObservablePoint(elapsedSeconds, randomValue));
-                    }
+                    //else
+                    //{
+                    //    double randomValue = rand.Next(30, 70);
+                    //    values.Add(new ObservablePoint(elapsedSeconds, randomValue));
+                    //}
                 }
             }
 
@@ -705,11 +781,11 @@ namespace HyperGamma
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["OVEN:TC1:GET?"]));
                             TReadOven.Text = gammaCOMMS.data["OVEN:TC1:GET?"].ToString("F1");
                         }
-                        else
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomOvenTemp));
-                            TReadOven.Text = randomOvenTemp.ToString("F1");
-                        }
+                        //else
+                        //{
+                        //    values.Add(new ObservablePoint(elapsedSeconds, randomOvenTemp));
+                        //    TReadOven.Text = randomOvenTemp.ToString("F1");
+                        //}
                     }
                     else if (i == 1)
                     {
@@ -740,11 +816,11 @@ namespace HyperGamma
                             values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["WTCOOL:TC1:GET?"]));
                             TReadWater.Text = gammaCOMMS.data["WTCOOL:TC1:GET?"].ToString("F1");
                         }
-                        else
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomWaterTemp));
-                            TReadWater.Text = randomWaterTemp.ToString("F1");
-                        }
+                        //else
+                        //{
+                        //    values.Add(new ObservablePoint(elapsedSeconds, randomWaterTemp));
+                        //    TReadWater.Text = randomWaterTemp.ToString("F1");
+                        //}
 
                     }
                     else if (i == 1)
@@ -786,23 +862,23 @@ namespace HyperGamma
                             values.Add(new ObservablePoint(elapsedSeconds, polesSlider.Value));
                         }
                     }
-                    else
-                    {
-                        if (i == 0)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomPole1Temp));
-                            TReadPole1.Text = randomPole1Temp.ToString();
-                        }
-                        else if (i == 1)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomPole2Temp));
-                            TReadPole2.Text = randomPole2Temp.ToString();
-                        }
-                        else if (i == 2)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, polesSlider.Value));
-                        }
-                    }
+                    //else
+                    //{
+                    //    if (i == 0)
+                    //    {
+                    //        values.Add(new ObservablePoint(elapsedSeconds, randomPole1Temp));
+                    //        TReadPole1.Text = randomPole1Temp.ToString();
+                    //    }
+                    //    else if (i == 1)
+                    //    {
+                    //        values.Add(new ObservablePoint(elapsedSeconds, randomPole2Temp));
+                    //        TReadPole2.Text = randomPole2Temp.ToString();
+                    //    }
+                    //    else if (i == 2)
+                    //    {
+                    //        values.Add(new ObservablePoint(elapsedSeconds, polesSlider.Value));
+                    //    }
+                    //}
 
                 }
             }
@@ -835,23 +911,23 @@ namespace HyperGamma
                             values.Add(new ObservablePoint(elapsedSeconds, shimGradSlider.Value));
                         }
                     }
-                    else
-                    {
-                        if (i == 0)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad1Temp));
-                            TReadShimGrad1.Text = randomShimGrad1Temp.ToString();
-                        }
-                        else if (i == 1)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad2Temp));
-                            TReadShimGrad2.Text = randomShimGrad2Temp.ToString();
-                        }
-                        else if (i == 2)
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, shimGradSlider.Value));
-                        }
-                    }
+                    //else
+                    //{
+                    //    if (i == 0)
+                    //    {
+                    //        values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad1Temp));
+                    //        TReadShimGrad1.Text = randomShimGrad1Temp.ToString();
+                    //    }
+                    //    else if (i == 1)
+                    //    {
+                    //        values.Add(new ObservablePoint(elapsedSeconds, randomShimGrad2Temp));
+                    //        TReadShimGrad2.Text = randomShimGrad2Temp.ToString();
+                    //    }
+                    //    else if (i == 2)
+                    //    {
+                    //        values.Add(new ObservablePoint(elapsedSeconds, shimGradSlider.Value));
+                    //    }
+                    //}
                 }
             }
 
@@ -888,7 +964,8 @@ namespace HyperGamma
                     dataLogger.LogData("Time (s)", measurementTimer);
                     dataLogger.LogData("Current Laser (A)", randomCurrent);
                     dataLogger.LogData("Power Laser (W)", randomPower);
-                    dataLogger.LogData("Temperature Laser (°C)", randomLaserTemp);
+                    dataLogger.LogData("T (thorlabs) Laser (°C)", randomLaserTempThorlabs);
+                    dataLogger.LogData("T (TC) Laser (°C)", randomLaserTempTC);
                     dataLogger.LogData($"{TCLabels["TC1"]} (°C)", randomTC1);
                     dataLogger.LogData($"{TCLabels["TC2"]} (°C)", randomTC2);
                     dataLogger.LogData($"{TCLabels["TC3"]} (°C)", randomTC3);
@@ -980,20 +1057,17 @@ namespace HyperGamma
                 return;
             }
         }
-        protected override void OnClosed(EventArgs e) // Disconnect the camera when we close the window
+        private void ConnectionButton(object sender, RoutedEventArgs e)
         {
-            gammaCOMMS.AddCmd("LAS:STATE:SET 0;" +
-                              "LAS:CURR:SET 0;" +
-                              "LAS:FAN1:SET 0;" +
-                              "LAS:FAN2:SET 0;" +
-                              "OVEN:HT:SET 0;" +
-                              "WTCOOL:WTP1:SET 0;" +
-                              "WTCOOL:WTP2:SET 0;");
-            gammaCOMMS.Close();
-            ldx36000.Closedown();
-            cameraManager.Disconnect();
-            base.OnClosed(e);
-
+            if (comboBoxPorts.SelectedItem == null)
+            {
+                MessageBox.Show("No port selected.",
+                    "Invalide value",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+            gammaCOMMS.Init(comboBoxPorts.SelectedItem.ToString(), 115200);
         }
         private void StartButton_Click(object sender, RoutedEventArgs e) // Start the measurmenent
         {
@@ -1022,54 +1096,98 @@ namespace HyperGamma
             }
             else
             {
-                isLaserCoolingOn = !isLaserCoolingOn;
-                if (isLaserCoolingOn)
-                {
-                    LaserCoolingButton.Content = "ON";
-                    LaserCoolingButton.Background = (Brush)this.Resources["myDarkBlue"];
-                    LaserCoolingActive.LedColor = Colors.Green;
-                }
-                else
-                {
-                    LaserCoolingButton.Content = "OFF";
-                    LaserCoolingButton.Background = (Brush)this.Resources["GreyBackground"];
-                    LaserCoolingActive.LedColor = Colors.Red;
-                    isLaserOn = false;
-                    laserButton.Content = "OFF";
-                    laserButton.Background = (Brush)this.Resources["GreyBackground"];
-                    LaserActive.LedColor = Colors.Red;
-                }
+                MessageBox.Show(
+                    "Arduino is not connected.",
+                    "Device not connected",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
+            //else
+            //{
+            //    isLaserCoolingOn = !isLaserCoolingOn;
+            //    if (isLaserCoolingOn)
+            //    {
+            //        LaserCoolingButton.Content = "ON";
+            //        LaserCoolingButton.Background = (Brush)this.Resources["myDarkBlue"];
+            //        LaserCoolingActive.LedColor = Colors.Green;
+            //    }
+            //    else
+            //    {
+            //        LaserCoolingButton.Content = "OFF";
+            //        LaserCoolingButton.Background = (Brush)this.Resources["GreyBackground"];
+            //        LaserCoolingActive.LedColor = Colors.Red;
+            //        isLaserOn = false;
+            //        laserButton.Content = "OFF";
+            //        laserButton.Background = (Brush)this.Resources["GreyBackground"];
+            //        LaserActive.LedColor = Colors.Red;
+            //    }
+            //}
         }
         private void LaserButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the laser
         {
             if (isLaserCoolingOn)
             {
-                if (gammaCOMMS.Connected)
+                if (ldx36000.Connected)
                 {
-                    if (!isLaserOn)
+                    if ((!isLaserOn) && (gammaCOMMS.data["SAFE:INTLCK1:GET?"] == 0))
                     {
-                        gammaCOMMS.AddCmd("LAS:STATE:SET 1;");
+                        ldx36000.QueueCommand("LAS:OUT 1");
                     }
                     else
                     {
-                        gammaCOMMS.AddCmd("LAS:STATE:SET 0;");
+                        ldx36000.QueueCommand("LAS:OUT 0");
                     }
                 }
                 else
                 {
-                    isLaserOn = !isLaserOn;
-                    if (isLaserOn)
+                    MessageBox.Show(
+                        "LDX36000 is not connected.",
+                        "Device not connected",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+                //else
+                //{
+                //    isLaserOn = !isLaserOn;
+                //    if (isLaserOn)
+                //    {
+                //        laserButton.Content = "ON";
+                //        laserButton.Background = (Brush)this.Resources["myDarkBlue"];
+                //        LaserActive.LedColor = Colors.Green;
+                //    }
+                //    else
+                //    {
+                //        laserButton.Content = "OFF";
+                //        laserButton.Background = (Brush)this.Resources["GreyBackground"];
+                //        LaserActive.LedColor = Colors.Red;
+                //    }
+                //}
+            }
+        }
+        private void LaserMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (LaserModeComboBox.SelectedItem is ComboBoxItem selectedItem)
+            {
+                string selectedMode = selectedItem.Content.ToString();
+                if (ldx36000 != null && ldx36000.Connected)
+                {
+                    switch (selectedMode)
                     {
-                        laserButton.Content = "ON";
-                        laserButton.Background = (Brush)this.Resources["myDarkBlue"];
-                        LaserActive.LedColor = Colors.Green;
-                    }
-                    else
-                    {
-                        laserButton.Content = "OFF";
-                        laserButton.Background = (Brush)this.Resources["GreyBackground"];
-                        LaserActive.LedColor = Colors.Red;
+                        case "Continuous":
+                            ldx36000.QueueCommand("LAS:MODE:CW"); // continuous wave mode
+                            break;
+                        case "Pulsed":
+                            ldx36000.QueueCommand("LAS:MODE:HPULSE");
+                            break;
+                        case "CW":
+                            ldx36000.QueueCommand("LAS:MODE:PULSE");
+                            break;
+                        case "QCW":
+                            ldx36000.QueueCommand("LAS:MODE:TRIG");
+                            break;
+                        default:
+                            Console.WriteLine("Mode inconnu sélectionné.");
+                            break;
                     }
                 }
             }
@@ -1089,21 +1207,29 @@ namespace HyperGamma
             }
             else
             {
-                isHeatOn = !isHeatOn;
-
-                if (isHeatOn)
-                {
-                    heatButton.Content = "ON";
-                    heatButton.Background = (Brush)this.Resources["myDarkBlue"];
-                    OvenActive.LedColor = Colors.Green;
-                }
-                else
-                {
-                    heatButton.Content = "OFF";
-                    heatButton.Background = (Brush)this.Resources["GreyBackground"];
-                    OvenActive.LedColor = Colors.Red;
-                }
+                MessageBox.Show(
+                    "Arduino is not connected.",
+                    "Device not connected",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
+            //else
+            //{
+            //    isHeatOn = !isHeatOn;
+
+            //    if (isHeatOn)
+            //    {
+            //        heatButton.Content = "ON";
+            //        heatButton.Background = (Brush)this.Resources["myDarkBlue"];
+            //        OvenActive.LedColor = Colors.Green;
+            //    }
+            //    else
+            //    {
+            //        heatButton.Content = "OFF";
+            //        heatButton.Background = (Brush)this.Resources["GreyBackground"];
+            //        OvenActive.LedColor = Colors.Red;
+            //    }
+            //}
         }
         private void WaterPumpButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the water pump
         {
@@ -1120,21 +1246,29 @@ namespace HyperGamma
             }
             else
             {
-                isWaterPumpOn = !isWaterPumpOn;
-
-                if (isWaterPumpOn)
-                {
-                    waterPumpButton.Content = "ON";
-                    waterPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
-                    OvenCoolingActive.LedColor = Colors.Green;
-                }
-                else
-                {
-                    waterPumpButton.Content = "OFF";
-                    waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
-                    OvenCoolingActive.LedColor = Colors.Red;
-                }
+                MessageBox.Show(
+                    "Arduino is not connected.",
+                    "Device not connected",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
+            //else
+            //{
+            //    isWaterPumpOn = !isWaterPumpOn;
+
+            //    if (isWaterPumpOn)
+            //    {
+            //        waterPumpButton.Content = "ON";
+            //        waterPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
+            //        OvenCoolingActive.LedColor = Colors.Green;
+            //    }
+            //    else
+            //    {
+            //        waterPumpButton.Content = "OFF";
+            //        waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
+            //        OvenCoolingActive.LedColor = Colors.Red;
+            //    }
+            //}
         }
         private void Control_Safe_Limit(object sender, RoutedPropertyChangedEventArgs<double> e) // Control if the slider exceed the safe limit
         {
