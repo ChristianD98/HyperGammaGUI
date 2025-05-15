@@ -38,6 +38,7 @@ namespace HyperGamma.Classes
         private bool m_bConnected;
         private Thread m_thIOThread;
         private static readonly object m_oIOLock = new object();
+        private int timeOutComm = 1000;
 
         // Logging settings
         private string m_sLogDirectory;
@@ -144,8 +145,8 @@ namespace HyperGamma.Classes
             string response = "";
             try
             {
-                m_ioSPIO.WriteTimeout = 1000;
-                m_ioSPIO.ReadTimeout = 1000;
+                m_ioSPIO.WriteTimeout = timeOutComm;
+                m_ioSPIO.ReadTimeout = timeOutComm;
                 m_ioSPIO.WriteLine(sCmd);
                 response = m_ioSPIO.ReadLine();
                 m_ioSPIO.WriteLine("++rst");
@@ -208,6 +209,8 @@ namespace HyperGamma.Classes
 
                 replyFromGPIB = SendToUnit(sendString);
                 ParseReadbacks(replyFromGPIB);
+
+                Thread.Sleep(timeOutComm);
             }
         }
 

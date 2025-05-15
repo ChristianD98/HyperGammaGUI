@@ -448,8 +448,15 @@ namespace HyperGamma
                               "OVEN:HT:SET 0;" +
                               "WTCOOL:WTP1:SET 0;" +
                               "WTCOOL:WTP2:SET 0;");
-            gammaCOMMS.Close();
-            ldx36000.Closedown();
+            if (gammaCOMMS.Connected)
+            {
+                gammaCOMMS.Close();
+            }
+            if (ldx36000.Connected)
+            {
+                ldx36000.Closedown();
+            }
+            
             cameraManager.Disconnect();
             base.OnClosed(e);
 
@@ -640,11 +647,11 @@ namespace HyperGamma
                             values.Add(new ObservablePoint(elapsedSeconds, float.Parse(ldx36000.RB_laserCurrentPhotoDiode)));
                             IReadLaser.Text = ldx36000.RB_laserCurrentPhotoDiode;
                         }
-                        else
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomCurrent));
-                            IReadLaser.Text = randomCurrent.ToString("F1");
-                        }
+                        //else
+                        //{
+                        //    values.Add(new ObservablePoint(elapsedSeconds, randomCurrent));
+                        //    IReadLaser.Text = randomCurrent.ToString("F1");
+                        //}
                     }
                     else if (i == 1)
                     {
@@ -656,8 +663,8 @@ namespace HyperGamma
                     {
                         if (gammaCOMMS.Connected)
                         {
-                            values.Add(new ObservablePoint(elapsedSeconds, gammaCOMMS.data["LAS:PELT:GET?"]));
-                            PReadLaser.Text = gammaCOMMS.data["LAS:PELT:GET?"].ToString("F1");
+                            values.Add(new ObservablePoint(elapsedSeconds, float.Parse(ldx36000.RB_laserPower)));
+                            PReadLaser.Text = ldx36000.RB_laserPower;
                         }
                         //else
                         //{
@@ -684,13 +691,13 @@ namespace HyperGamma
                         if (ldx36000.Connected)
                         {
                             values.Add(new ObservablePoint(elapsedSeconds, float.Parse(ldx36000.RB_laserTemperature)));
-                            TReadLaser.Text = gammaCOMMS.data["LAS:TC1:GET?"].ToString("F1");
+                            TReadLaser.Text = ldx36000.RB_laserTemperature;
                         }
-                        else
-                        {
-                            values.Add(new ObservablePoint(elapsedSeconds, randomLaserTempThorlabs));
-                            TReadLaser.Text = randomLaserTempThorlabs.ToString("F1");
-                        }
+                        //else
+                        //{
+                        //    values.Add(new ObservablePoint(elapsedSeconds, randomLaserTempThorlabs));
+                        //    TReadLaser.Text = randomLaserTempThorlabs.ToString("F1");
+                        //}
                     }
                     else if (i == 1)
                     {
@@ -1173,16 +1180,16 @@ namespace HyperGamma
                 {
                     switch (selectedMode)
                     {
-                        case "Continuous":
+                        case "CW":
                             ldx36000.QueueCommand("LAS:MODE:CW"); // continuous wave mode
                             break;
-                        case "Pulsed":
+                        case "HPULSE":
                             ldx36000.QueueCommand("LAS:MODE:HPULSE");
                             break;
-                        case "CW":
+                        case "PULSE":
                             ldx36000.QueueCommand("LAS:MODE:PULSE");
                             break;
-                        case "QCW":
+                        case "TRIG":
                             ldx36000.QueueCommand("LAS:MODE:TRIG");
                             break;
                         default:
@@ -1286,7 +1293,10 @@ namespace HyperGamma
             }
             else
             {
-                gammaCOMMS.AddCmd($"LAS:CURR:SET {slider.Value};");
+                if (ldx36000.Connected)
+                {
+                    ldx36000.QueueCommand("LAS:LIM:I " + SafetyLimit.ToString("F2"));
+                }
             }
         }
         private void Oven_Slider_Value_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -1324,6 +1334,10 @@ namespace HyperGamma
                             laserSlider.Value = SafetyLimit;
                         }
                         safetyLimitTextBox.Text = SafetyLimit.ToString("F1");
+                        if (ldx36000.Connected)
+                        {
+                            ldx36000.QueueCommand("LAS:LIM:I " + SafetyLimit.ToString("F2"));
+                        }
                     }
                     else
                     {
@@ -1348,7 +1362,10 @@ namespace HyperGamma
                     if (newLaserCurrent >= 0 && newLaserCurrent <= 40)
                     {
                         laserSlider.Value = newLaserCurrent;
-                        gammaCOMMS.AddCmd($"LAS:CURR:SET {newLaserCurrent};");
+                        if (ldx36000.Connected)
+                        {
+                            ldx36000.QueueCommand("LAS:LDI " + newLaserCurrent.ToString("F2"));
+                        }
 
                     }
                     else
