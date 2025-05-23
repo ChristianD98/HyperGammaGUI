@@ -85,7 +85,8 @@
                                                 <Grid Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="40"/>
                                                     </Grid.ColumnDefinitions>
 
                                                     <Grid.RowDefinitions>
@@ -147,12 +148,12 @@
                                                               Grid.Column="1" 
                                                               Grid.Row="2"
                                                               SelectionChanged="LaserMode_SelectionChanged">
-                                                        <ComboBoxItem Content="CW"/>
-                                                        <ComboBoxItem Content="HPULSE"/>
                                                         <ComboBoxItem Content="PULSE"/>
+                                                        <ComboBoxItem Content="HPULSE"/>
+                                                        <ComboBoxItem Content="CW"/>
                                                         <ComboBoxItem Content="TRIG"/>
                                                     </ComboBox>
-
+                                                    <Button x:Name="applyLaserModeButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyLaserMode" Grid.Row="2" Grid.Column="2"/>
 
 
                                                     <!-- Laser Safety limit -->
@@ -172,11 +173,12 @@
                                                                  FontSize="16"
                                                                  Width="70"
                                                                  PreviewTextInput="FloatNumberValidationTextBox"
-                                                                 KeyDown="SafetyLimitTextBox_KeyDown"
-                                                                 TextChanged="TextBox_DecimalManager"
+                                                                 KeyDown="LaserLimitTextBox_KeyDown"
+                                                                 TextChanged="SafetyLimitTextChanged"
                                                                  TextWrapping="NoWrap"/>
                                                         <TextBlock Text="A" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
+                                                    <Button x:Name="applyLaserLimitButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyLaserLimit" Grid.Row="3" Grid.Column="2"/>
 
 
                                                     <!-- Laser Current -->
@@ -197,11 +199,12 @@
                                                                  FontSize="16"
                                                                  Width="70"
                                                                  PreviewTextInput="FloatNumberValidationTextBox" 
-                                                                 TextChanged="TextBox_DecimalManager"
+                                                                 TextChanged="LaserCurrentTextChanged"
                                                                  KeyDown="LaserCurrentTextBox_KeyDown"
                                                                  TextWrapping="NoWrap"/>
                                                         <TextBlock Text="A" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
+                                                    <Button x:Name="applyLaserCurrentButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyLaserCurrent" Grid.Row="4" Grid.Column="2"/>
                                                 </Grid>
 
                                                 <!-- Adjust Laser Current -->
@@ -210,8 +213,10 @@
                                                         Minimum="0"
                                                         Maximum="40"
                                                         Width="150"
+                                                        TickFrequency="0.1"
+                                                        IsSnapToTickEnabled="True"
                                                         Grid.Row="2"
-                                                        ValueChanged="Control_Safe_Limit">
+                                                        ValueChanged="Laser_Slider_Value_Changed">
                                                 </Slider>
                                             </Grid>
                                         </Grid>
@@ -230,60 +235,77 @@
                                                     <RowDefinition Height="35"/>
                                                     <RowDefinition Height="35"/>
                                                     <RowDefinition Height="35"/>
+                                                    <RowDefinition Height="35"/>
                                                 </Grid.RowDefinitions>
 
                                                 <!-- Get Laser Current-->
                                                 <Grid HorizontalAlignment="Center" Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="40"/>
-                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="85"/>
                                                         <ColumnDefinition Width="50"/>
-                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="30"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <TextBlock Foreground="{StaticResource myYellow}" Grid.Column="0">
+                                                    <TextBlock Foreground="{StaticResource myYellow}" HorizontalAlignment="Right" Grid.Column="0">
                                                         <Run Text="I" FontSize="18"/>
                                                         <Run Text="laser" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="=" FontSize="18"/>
                                                     </TextBlock>
-                                                    <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myYellow}" Grid.Column="1"/>
-                                                    <TextBlock x:Name="IReadLaser" Text="0.0" FontSize="18" Foreground="{StaticResource myYellow}" Grid.Column="2"/>
-                                                    <TextBlock Text="A" FontSize ="18" Padding="5" Foreground="{StaticResource myYellow}" Grid.Column="3"/>
+                                                    <TextBlock x:Name="IReadLaser" Text="0.0" FontSize="18" Foreground="{StaticResource myYellow}" Grid.Column="1"/>
+                                                    <TextBlock Text="A" FontSize ="18" Padding="5" Foreground="{StaticResource myYellow}" Grid.Column="2"/>
                                                 </Grid>
 
                                                 <!-- Get Laser Power -->
                                                 <Grid HorizontalAlignment="Center" Grid.Row="1">
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="40"/>
-                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="85"/>
                                                         <ColumnDefinition Width="50"/>
-                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="30"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <TextBlock Foreground="{StaticResource myGreen}" Grid.Column="0">
+                                                    <TextBlock Foreground="{StaticResource myGreen}" HorizontalAlignment="Right" Grid.Column="0">
                                                         <Run Text="P" FontSize="18"/>
                                                         <Run Text="laser" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="=" FontSize="18"/>
                                                     </TextBlock>
-                                                    <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myGreen}" Grid.Column="1"/>
-                                                    <TextBlock x:Name="PReadLaser" Text="0.0" FontSize="18" Foreground="{StaticResource myGreen}" Grid.Column="2"/>
-                                                    <TextBlock Text="W" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="3"/>
+                                                    <TextBlock x:Name="PReadLaser" Text="0.0" FontSize="18" Foreground="{StaticResource myGreen}" Grid.Column="1"/>
+                                                    <TextBlock Text="W" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="2"/>
                                                 </Grid>
 
-                                                <!-- Get Laser Temperature -->
+                                                <!-- Get Laser Temperature (Thorlabs) -->
                                                 <Grid HorizontalAlignment="Center" Grid.Row="2">
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="40"/>
-                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="85"/>
                                                         <ColumnDefinition Width="50"/>
-                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="30"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <TextBlock Foreground="{StaticResource myBlue}" Grid.Column="0">
+                                                    <TextBlock Foreground="{StaticResource myBlue}" HorizontalAlignment="Right" Grid.Column="0">
+                                                        <Run Text="(TL)" FontSize="12"/>
                                                         <Run Text="T" FontSize="18"/>
                                                         <Run Text="laser" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="=" FontSize="18"/>
                                                     </TextBlock>
-                                                    <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myBlue}" Grid.Column="1"/>
-                                                    <TextBlock x:Name="TReadLaser" Text="0.0" FontSize="18" Foreground="{StaticResource myBlue}" Grid.Column="2"/>
-                                                    <TextBlock Text="°C" FontSize ="18" Padding="5" Foreground="{StaticResource myBlue}" Grid.Column="3"/>
+                                                    <TextBlock x:Name="TReadLaserThorlabs" Text="0.0" FontSize="18" Foreground="{StaticResource myBlue}" Grid.Column="1"/>
+                                                    <TextBlock Text="°C" FontSize ="18" Padding="5" Foreground="{StaticResource myBlue}" Grid.Column="2"/>
+                                                </Grid>
+
+                                                <!-- Get Laser Temperature (TC) -->
+                                                <Grid HorizontalAlignment="Center" Grid.Row="3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="85"/>
+                                                        <ColumnDefinition Width="50"/>
+                                                        <ColumnDefinition Width="30"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Foreground="{StaticResource myBlue}" HorizontalAlignment="Right" Grid.Column="0">
+                                                        <Run Text="(TC)" FontSize="12"/>
+                                                        <Run Text="T" FontSize="18"/>
+                                                        <Run Text="laser" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="=" FontSize="18"/>
+                                                    </TextBlock>
+                                                    <TextBlock x:Name="TReadLaserTC" Text="0.0" FontSize="18" Foreground="{StaticResource myBlue}" Grid.Column="1"/>
+                                                    <TextBlock Text="°C" FontSize ="18" Padding="5" Foreground="{StaticResource myBlue}" Grid.Column="2"/>
                                                 </Grid>
                                             </Grid>
                                         </Grid>
@@ -593,7 +615,8 @@
                                                 <Grid Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="40"/>
                                                     </Grid.ColumnDefinitions>
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="35"/>
@@ -635,18 +658,22 @@
                                                                  FontSize="16"
                                                                  Width="70"
                                                                  PreviewTextInput="FloatNumberValidationTextBox" 
-                                                                 TextChanged="TextBox_DecimalManager"
+                                                                 TextChanged="OvenTempTextChanged"
                                                                  KeyDown="OvenTextBox_KeyDown"
                                                                  TextWrapping="NoWrap"/>
                                                         <TextBlock Text="°C" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
+
+                                                    <Button x:Name="applyOvenTempButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyOvenTemp" Grid.Row="1" Grid.Column="2"/>
+
                                                 </Grid>
 
                                                 <Slider x:Name="ovenSlider"
                                                         Minimum="0"
                                                         Maximum="100"
+                                                        TickFrequency="0.1"
+                                                        IsSnapToTickEnabled="True"
                                                         Width="150"
-                                                        ValueChanged ="Oven_Slider_Value_Changed"
                                                         Grid.Row="1">
                                                 </Slider>
 
@@ -735,7 +762,8 @@
                                                 <Grid Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="40"/>
                                                     </Grid.ColumnDefinitions>
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="35"/>
@@ -777,18 +805,22 @@
                                                                  FontSize="16"
                                                                  Width="70"
                                                                  PreviewTextInput="FloatNumberValidationTextBox" 
-                                                                 TextChanged="TextBox_DecimalManager"
+                                                                 TextChanged="WaterTempTextChanged"
                                                                  KeyDown="WaterTextBox_KeyDown"
                                                                  TextWrapping="NoWrap"/>
                                                         <TextBlock Text="°C" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
+
+                                                    <Button x:Name="applyWaterTempButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyWaterTemp" Grid.Row="1" Grid.Column="2"/>
+
                                                 </Grid>
 
                                                 <Slider x:Name="waterSlider"
                                                         Minimum="0"
                                                         Maximum="100"
                                                         Width="150"
-                                                        ValueChanged ="Water_Slider_Value_Changed"
+                                                        TickFrequency="0.1"
+                                                        IsSnapToTickEnabled="True"
                                                         Grid.Row="1">
                                                 </Slider>
                                             </Grid>
@@ -969,7 +1001,8 @@
                                                 <Grid Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="40"/>
                                                     </Grid.ColumnDefinitions>
 
                                                     <!-- Set Pole 1 temperature -->
@@ -988,20 +1021,24 @@
                                                                  FontSize="16"
                                                                  Width="70"
                                                                  PreviewTextInput="FloatNumberValidationTextBox" 
-                                                                 TextChanged="TextBox_DecimalManager"
+                                                                 TextChanged="PolesTempTextChanged"
                                                                  KeyDown="PolesTextBox_KeyDown"
                                                                  TextWrapping="NoWrap"/>
                                                         <TextBlock Text="°C" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
+
+                                                    <Button x:Name="applyPolesTempButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyPolesTemp" Grid.Row="1" Grid.Column="2"/>
+
                                                 </Grid>
 
                                                 <Slider x:Name="polesSlider"
                                                         Minimum="0"
                                                         Maximum="100"
                                                         Width="150"
+                                                        TickFrequency="0.1"
+                                                        IsSnapToTickEnabled="True"
                                                         VerticalAlignment="Top"
                                                         Margin="0,15,0,0"
-                                                        ValueChanged="Poles_Slider_Value_Changed" 
                                                         Grid.Row="1">
                                                 </Slider>
                                             </Grid>
@@ -1105,7 +1142,8 @@
                                                 <Grid Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="40"/>
                                                     </Grid.ColumnDefinitions>
 
                                                     <!-- Set Shim Gradient 1 temperature -->
@@ -1124,20 +1162,24 @@
                                                                  FontSize="16"
                                                                  Width="70"
                                                                  PreviewTextInput="FloatNumberValidationTextBox" 
-                                                                 TextChanged="TextBox_DecimalManager"
+                                                                 TextChanged="ShimTempTextChanged"
                                                                  KeyDown="ShimGradTextBox_KeyDown"
                                                                  TextWrapping="NoWrap"/>
                                                         <TextBlock Text="°C" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
+
+                                                    <Button x:Name="applyShimTempButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyShimTemp" Grid.Row="1" Grid.Column="2"/>
+
                                                 </Grid>
 
                                                 <Slider x:Name="shimGradSlider"
                                                         Minimum="0"
                                                         Maximum="100"
                                                         Width="150"
+                                                        TickFrequency="0.1"
+                                                        IsSnapToTickEnabled="True"
                                                         VerticalAlignment="Top"
                                                         Margin="0,15,0,0"
-                                                        ValueChanged="ShimGrad_Slider_Value_Changed"
                                                         Grid.Row="1">
                                                 </Slider>
                                             </Grid>
@@ -1691,31 +1733,42 @@
                         </Grid>
                     </Grid>
 
-                    <Grid Grid.Row="2" Margin="0,20,0,0">
+                    <!-- Arduino Connection -->
+                    <Grid Grid.Row="2" Margin="3,10,4,0">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="35"/>
-                            <RowDefinition Height="35"/>
+                            <RowDefinition Height="25"/>
+                            <RowDefinition Height="80"/>
                         </Grid.RowDefinitions>
+   
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="0"/>
+                        <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="1"/>
+                        <TextBlock Text="Arduino" FontSize="14" Grid.Column="0"/>
 
-                        <Button x:Name="connection" FontWeight="Bold" Height="35" Width="120" Content="Connection" Click="ConnectionButton" Grid.Row="0"/>
+                        <Grid Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="45"/>
+                                <RowDefinition Height="35"/>
+                            </Grid.RowDefinitions>
+                            
+                            <Button x:Name="connection" FontWeight="Bold" Height="35" Width="120" Content="Connection" Click="ConnectionButton" Grid.Row="0"/>
                         
-                        <Grid Grid.Row="1" HorizontalAlignment="Center">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="COM"
-                                       FontSize="12"
-                                       Grid.Column="0"/>
-                            <ComboBox x:Name="comboBoxPorts"
-                                        VerticalAlignment="Center"
-                                        Width="80"
-                                        Margin="10,0,0,0"
-                                        FontSize="12" 
-                                        Grid.Column="1">
-                            </ComboBox>
+                            <Grid Grid.Row="1" HorizontalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="COM"
+                                           FontSize="14"
+                                           Grid.Column="0"/>
+                                <ComboBox x:Name="comboBoxPorts"
+                                            VerticalAlignment="Center"
+                                            Width="80"
+                                            Margin="5,0,0,0"
+                                            FontSize="14" 
+                                            Grid.Column="1">
+                                </ComboBox>
+                            </Grid>
                         </Grid>
-                        
                     </Grid>
                     
                     <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="3"/>

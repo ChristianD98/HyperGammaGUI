@@ -16,7 +16,7 @@ namespace HyperGamma
         private IPConnection ipcon;
         private BrickletThermalImaging thermalImaging;
         public BrickletThermalImaging ti => thermalImaging;
-
+        public bool Connected = false;
 
         public event Action<byte[]> ImageUpdated; // Événement pour envoyer l'image à l'interface WPF
 
@@ -42,7 +42,7 @@ namespace HyperGamma
         }
 
 
-        public bool Connect()
+        public void Connect()
         {
             try
             {
@@ -60,7 +60,7 @@ namespace HyperGamma
                 thermalImaging.SetImageTransferConfig(BrickletThermalImaging.IMAGE_TRANSFER_CALLBACK_HIGH_CONTRAST_IMAGE);
                 thermalImaging.SetResolution(BrickletThermalImaging.RESOLUTION_0_TO_6553_KELVIN);
 
-                return true;
+                Connected = true;
 
             }
             catch
@@ -70,7 +70,7 @@ namespace HyperGamma
                 byte[] blackImage = new byte[width * height * 3]; // Image noire en RGB
                 ImageUpdated?.Invoke(blackImage);
 
-                return false;
+                Connected = false;
             }
 
 
@@ -103,6 +103,7 @@ namespace HyperGamma
 
         public void Disconnect()
         {
+            Connected = false;
             ipcon.Disconnect();
         }
 

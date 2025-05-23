@@ -23,54 +23,51 @@ namespace HyperGamma.Classes
 
 
         string fullMessage =
-                "LAS:FAN1:GET?;" +
-                "LAS:FAN2:GET?;" +
-                "LAS:CURR:GET?;" +
-                "LAS:PELT:GET?;" +
-                "LAS:TC1:GET?;" +
-                "LAS:STATE:GET?;" +
-                "LAS:INTLCK:GET?;" +
-                "MONITOR:TC1:GET?;" +
-                "MONITOR:TC2:GET?;" +
-                "MONITOR:TC3:GET?;" +
-                "MONITOR:TC4:GET?;" +
-                "MONITOR:TC5:GET?;" +
-                "MONITOR:TC6:GET?;" +
-                "MONITOR:TC7:GET?;" +
-                "MONITOR:TC8:GET?;" +
-                "OVEN:HTP:GET?;" +
-                "OVEN:HT:GET?;" +
-                "OVEN:FAN1:GET?;" +
-                "OVEN:FAN2:GET?;" +
-                "OVEN:FAN3:GET?;" +
-                "OVEN:FAN4:GET?;" +
-                "OVEN:TC1:GET?;" +
-                "WTCOOL:TC1:GET?;" +
-                "WTCOOL:TC2:GET?;" +
-                "WTCOOL:PELT:GET?;" +
-                "WTCOOL:FAN1:GET?;" +
-                "WTCOOL:FAN2:GET?;" +
-                "WTCOOL:WTP1:GET?;" +
-                "WTCOOL:WTP2:GET?;" +
-                "MGNT:HT:GET?;" +
-                "MGNT:TC1:GET?;" +
-                "MGNT:TC2:GET?;" +
-                "MGNT:TC3:GET?;" +
-                "MGNT:TC4:GET?;" +
-                "TTL:OUT1:GET?;" +
-                "TTL:OUT2:GET?;" +
-                "TTL:IN1:GET?;" +
-                "TTL:IN2:GET?;" +
-                "SAFE:LIGHT1:GET?;" +
-                "SAFE:LIGHT2:GET?;" +
-                "SAFE:INTLCK1:GET?;" +
-                "SAFE:INTLCK2:GET?;" +
-                "SAFE:INTLCK3:GET?;" +
-                "SAFE:INTLCK4:GET?;";
+                "LAS:FAN1?;" +
+                "LAS:FAN2?;" +
+                "LAS:PELT?;" +
+                "LAS:TC1?;" +
+                "MONITOR:TC1?;" +
+                "MONITOR:TC2?;" +
+                "MONITOR:TC3?;" +
+                "MONITOR:TC4?;" +
+                "MONITOR:TC5?;" +
+                "MONITOR:TC6?;" +
+                "MONITOR:TC7?;" +
+                "MONITOR:TC8?;" +
+                "OVEN:HTP?;" +
+                "OVEN:HT?;" +
+                "OVEN:FAN1?;" +
+                "OVEN:FAN2?;" +
+                "OVEN:FAN3?;" +
+                "OVEN:FAN4?;" +
+                "OVEN:TC1?;" +
+                "WTCOOL:TC1?;" +
+                "WTCOOL:TC2?;" +
+                "WTCOOL:PELT?;" +
+                "WTCOOL:FAN1?;" +
+                "WTCOOL:FAN2?;" +
+                "WTCOOL:WTP1?;" +
+                "WTCOOL:WTP2?;" +
+                "MGNT:HT?;" +
+                "MGNT:TC1?;" +
+                "MGNT:TC2?;" +
+                "MGNT:TC3?;" +
+                "MGNT:TC4?;" +
+                "TTL:OUT1?;" +
+                "TTL:OUT2?;" +
+                "TTL:IN1?;" +
+                "TTL:IN2?;" +
+                "SAFE:LIGHT1?;" +
+                "SAFE:LIGHT2?;" +
+                "SAFE:INTLCK1?;" +
+                "SAFE:INTLCK2?;" +
+                "SAFE:INTLCK3?;" +
+                "SAFE:INTLCK4?;";
 
-        public Dictionary<string, double> data = new Dictionary<string, double>();
+        public Dictionary<string, float> data = new Dictionary<string, float>();
         private string _tempCommand = null;
-        private const int ExpectedKeyCount = 44;
+        private const int ExpectedKeyCount = 41;
 
 
         public void Init(string portName, int baudRate = 115200)
@@ -161,7 +158,7 @@ namespace HyperGamma.Classes
 
                     try
                     {
-                        if (double.TryParse(valueString, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+                        if (float.TryParse(valueString, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
                         {
                             if (data.ContainsKey(key))
                                 data[key] = value;
@@ -191,6 +188,8 @@ namespace HyperGamma.Classes
             catch (Exception ex)
             {
                 Console.WriteLine("Erreur dans commTimerFunc : " + ex.Message);
+                Connected = false;
+                Close();
             }
         }
 
@@ -222,7 +221,8 @@ namespace HyperGamma.Classes
             if (_serialPort.IsOpen)
             {
                 _serialPort.Close();
-
+                StopTimer();
+                Connected = false;
             }
         }
 
@@ -238,6 +238,7 @@ namespace HyperGamma.Classes
                 {
                     Console.WriteLine("Erreur SendCommand : " + ex.Message);
                     Connected = false;
+                    Close();
                 }
             }
         }
@@ -253,6 +254,8 @@ namespace HyperGamma.Classes
             catch (Exception ex)
             {
                 Console.WriteLine("Erreur ReadReply : " + ex.Message);
+                Connected = false;
+                Close();
             }
             return null;
         }
