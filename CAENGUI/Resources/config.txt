@@ -1,0 +1,174 @@
+# ---------------------------------------------#
+# Configuration file for DPP-QDC x740          #
+# ---------------------------------------------#
+
+#----------------------------------------------#
+# Connection setup                             # 
+#----------------------------------------------#
+
+ConnectionType         USB                     # Connection link : USB / OPT
+ConnectionLinkNum        0                     # Connection Link number 
+ConnectionConetNode      0                     # Connection Node : Node Id in CONET daisy chain (0-7)
+ConnectionVmeBaseAddress 0                     # VME Base Address : needed only for VME access via USB/Optical Bridge
+
+#----------------------------------------------#
+# Acquisition setup                            # 
+#----------------------------------------------#
+
+AcquisitionMode          LIST                  # Acquisition Mode: LIST or MIXED
+ChannelTriggerMask       FFFFFFFF              # Channel Trigger Mask 
+SaveBin                  1                     # Enable list output files (1)
+EnableExtendedTimeStamp  0                     # 1 = 48-bit Timestamp + 16-bit baseline
+ActiveChannel            0                     # Active channel for data analysis (default=0 if unset)
+
+#----------------------------------------------#
+# Input Signal settings                        # 
+#----------------------------------------------#
+
+PulsePolarity            0                     # 1 = Negative pulses; 0 = Positive Pulses
+                                               
+EnableTestPulses         0                     # Enable internal test pulse if 1
+TestPulsesRate           0                     # 0 = 1 KHz; 1 = 10 KHz; 2 = 100 KHz; 3 = 1 MHz
+
+# Group DC Offset
+# syntax: "DCoffset group value"
+# value is decimal (32768 is half scale)
+DCoffset                 0 13107	           #
+DCoffset                 1 13107               #
+DCoffset                 2 13107              #
+DCoffset                 3 13107              #
+DCoffset                 4 13107	           #
+DCoffset                 5 13107              #
+DCoffset                 6 13107              #
+DCoffset                 7 13107              #
+
+#----------------------------------------------#
+# Waveform settings                            # 
+#----------------------------------------------#
+# PreTrigger must be > Pregate + 7
+# NOTE :
+#  RecordLength setting is not effective in list
+#  Max RecordLength allowed value is 32760
+RecordLength            280                 # acquisition window ns in steps of 16 ns is given by (RecordLength * 8) 
+PreTrigger              25              # in steps 16ns
+
+#----------------------------------------------#
+# Baseline settings                            # 
+#----------------------------------------------#
+
+BaselineMode             3 	                   # 0 = fixed, 1 = 4 samples, 2 = 16 samples, 3 = 64 samples, 4 = 256 samples
+FixedBaseline            0                  # baseline value when BaselineMode=0
+
+#----------------------------------------------#
+# Gate settings                                # 
+#----------------------------------------------#
+# GateWidth            <group> <value>
+# Pregate              <group> <value>
+# EnableChargePedestal <value>
+# ChargeSensitivity    <value>
+
+PreGate                  0 12                   # gate position with respect to the trigger (in steps of 16 ns) 	
+PreGate                  1 12                   # gate position with respect to the trigger (in steps of 16 ns) 
+PreGate                  2 12                   # gate position with respect to the trigger (in steps of 16 ns) 
+PreGate                  3 12                   # gate position with respect to the trigger (in steps of 16 ns) 
+PreGate                  4 12                   # gate position with respect to the trigger (in steps of 16 ns) 
+PreGate                  5 12                   # gate position with respect to the trigger (in steps of 16 ns) 
+PreGate                  6 12                   # gate position with respect to the trigger (in steps of 16 ns) 
+PreGate                  7 12                   # gate position with respect to the trigger (in steps of 16 ns)
+	
+EnableChargePedestal     0                     # 0 = disabled; 1 = enabled (add 1024 to the charge)
+
+ChargeSensitivity        5                     # 0=0.16pC, 1=0.32pC, 2=0.64pC, 3=1.28pC, 4=2.56pC, 5=5.12pC, 6=10.24pC, 7=20.48pC
+
+GateWidth                0 187                 # gate width (in steps of 16 ns)
+GateWidth                1 187                # gate width (in steps of 16 ns)
+GateWidth                2 187                 # gate width (in steps of 16 ns)
+GateWidth                3 187                 # gate width (in steps of 16 ns)
+GateWidth                4 187                 # gate width (in steps of 16 ns)
+GateWidth                5 187                 # gate width (in steps of 16 ns)
+GateWidth                6 187                 # gate width (in steps of 16 ns)
+GateWidth                7 187                 # gate width (in steps of 16 ns)
+
+#----------------------------------------------#
+# Trigger settings                             # 
+#----------------------------------------------#
+
+TrgMode                  0                     # 0 = Normal; 1 = Paired; 2 = External Trigger
+TrgSmoothing             0                     # 0 = no smoothing, otherwise mean over 2^n samples, with n <= 6
+TrgHoldOff		 40                     # Trigger hold off (in steps of 16ns)
+DisableTriggerHysteresis 0 
+ 		
+# trigger thresholds (individual channel by channel); expressed in ADC LSB (1 LSB = 0.5mV)
+# syntax: "TriggerThreshold channel value"
+TriggerThreshold         0  150
+TriggerThreshold         1  150
+TriggerThreshold         2  150
+TriggerThreshold         3  150
+TriggerThreshold         4  150
+TriggerThreshold         5  150
+TriggerThreshold         6  150
+TriggerThreshold         7  150
+TriggerThreshold         8  150
+TriggerThreshold         9  150
+TriggerThreshold         10 150
+TriggerThreshold         11 150
+TriggerThreshold         12 150
+TriggerThreshold         13 150
+TriggerThreshold         14 150
+TriggerThreshold         15 150
+TriggerThreshold         16 150
+TriggerThreshold         17 150
+TriggerThreshold         18 150
+TriggerThreshold         19 150
+TriggerThreshold         20 150
+TriggerThreshold         21 150
+TriggerThreshold         22 150
+TriggerThreshold         23 150
+TriggerThreshold         24 150
+TriggerThreshold         25 150
+TriggerThreshold         26 150
+TriggerThreshold         27 150
+TriggerThreshold         28 150
+TriggerThreshold         29 150
+TriggerThreshold         30 150
+TriggerThreshold         31 150
+TriggerThreshold         32 150
+TriggerThreshold         33 150
+TriggerThreshold         34 150
+TriggerThreshold         35 150
+TriggerThreshold         36 150
+TriggerThreshold         37 150
+TriggerThreshold         38 150
+TriggerThreshold         40 150
+TriggerThreshold         41 150
+TriggerThreshold         42 150
+TriggerThreshold         43 150
+TriggerThreshold         44 150
+TriggerThreshold         45 150
+TriggerThreshold         46 150
+TriggerThreshold         47 150
+TriggerThreshold         48 150
+TriggerThreshold         49 150
+TriggerThreshold         50 150
+TriggerThreshold         51 150
+TriggerThreshold         52 150
+TriggerThreshold         53 150
+TriggerThreshold         54 150
+TriggerThreshold         55 150
+TriggerThreshold         56 150
+TriggerThreshold         57 150
+TriggerThreshold         58 150
+TriggerThreshold         59 150
+TriggerThreshold         60 150
+TriggerThreshold         61 150
+TriggerThreshold         62 150
+TriggerThreshold         63 150
+
+#----------------------------------------------#
+# Advanced settings                            # 
+#----------------------------------------------#
+ 
+
+NevAggr                  0                     # Number of event per aggregate (0= automatic)
+
+
