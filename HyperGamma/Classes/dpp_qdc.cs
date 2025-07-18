@@ -79,7 +79,7 @@ namespace HyperGamma.Classes
         public static int gHandle;
 
         /* Channel and group information */
-        public static uint gActiveChannel;
+        public static List<uint> gActiveChannels = new List<uint>();
         public static uint gEquippedChannels;
         public static uint gEquippedGroups;
 

@@ -27,6 +27,13 @@ using static HyperGamma.Classes.CAENDigitizerType;
 using static HyperGamma.Classes.dpp_qdc;
 using System.Data.Common;
 using System.Xml.Linq;
+using ScottPlot;
+using ScottPlot.Colormaps;
+using System.Collections;
+using ScottPlot.Plottables;
+using ScottPlot.WPF;
+using System.Reflection.Emit;
+
 
 namespace HyperGamma
 {
@@ -48,7 +55,18 @@ namespace HyperGamma
         private DispatcherTimer acqTimer;
         private StreamWriter csvFile;
 
-        
+        private List<ScottPlot.Plottables.BarPlot> barPlots;
+
+        private bool isCH1On = false;
+        private bool isCH2On = false;
+        private bool isCH3On = false;
+        private bool isCH4On = false;
+        private bool isCH5On = false;
+        private bool isCH6On = false;
+        private bool isCH7On = false;
+        private bool isCH8On = false;
+
+
         public GammaDetectorWindow()
         {
             InitializeComponent();
@@ -68,6 +86,28 @@ namespace HyperGamma
             // Explicitly initialize DefaultTriggerThr (if needed)
             gParams.DefaultTriggerThr = new uint(); // Assign a default value for DefaultTriggerThr
             gParams.TriggerThreshold = new uint[MAX_CHANNELS];
+
+            /*
+        // give the plot a dark background with light text
+            MyScottPlot.Plot.FigureBackground.Color = new ScottPlot.Color("#1c1c1e");
+            MyScottPlot.Plot.Axes.Color(new ScottPlot.Color("#888888"));
+
+            // shade regions between major grid lines
+            MyScottPlot.Plot.Grid.XAxisStyle.FillColor1 = new ScottPlot.Color("#888888").WithAlpha(10);
+            MyScottPlot.Plot.Grid.YAxisStyle.FillColor1 = new ScottPlot.Color("#888888").WithAlpha(10);
+
+            // set grid line colors
+            MyScottPlot.Plot.Grid.XAxisStyle.MajorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(15);
+            MyScottPlot.Plot.Grid.YAxisStyle.MajorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(15);
+            MyScottPlot.Plot.Grid.XAxisStyle.MinorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(5);
+            MyScottPlot.Plot.Grid.YAxisStyle.MinorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(5);
+
+            // enable minor grid lines by defining a positive width
+            MyScottPlot.Plot.Grid.XAxisStyle.MinorLineStyle.Width = 1;
+            MyScottPlot.Plot.Grid.YAxisStyle.MinorLineStyle.Width = 1;
+            MyScottPlot.Refresh();
+
+            */
 
             acqTimer = new DispatcherTimer();
             acqTimer.Interval = TimeSpan.FromMilliseconds(100);
@@ -89,6 +129,7 @@ namespace HyperGamma
                 running = 0;
             }
         }
+
         protected override void OnClosed(EventArgs e)
         {
             if (gHistPlotFile != null)
@@ -399,10 +440,11 @@ namespace HyperGamma
             gEquippedChannels = gBoardInfo.Channels * 8;
             gEquippedGroups = gEquippedChannels / 8;
 
+            /*
             gActiveChannel = gParams.ActiveChannel;
             if (gActiveChannel >= gEquippedChannels)
                 gActiveChannel = gEquippedChannels - 1;
-
+            */
             CAENDigitizer.CAEN_DGTZ_SWStopAcquisition(gHandle);
 
             ret = ConfigureDigitizer(gHandle, (int)gEquippedGroups, ref gParams);
@@ -703,142 +745,64 @@ namespace HyperGamma
                 }
             }
 
-
-
-            for (int i = 0; i < gEquippedChannels; ++i)
+            gCurrTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            // Plot histogram
+            if ((dpp_qdc.gCurrTime - dpp_qdc.gPrevHPlotTime) > 1000)
             {
-                for (int j = 0; j < NumEvents[i]; ++j)
+                PlotStack.Children.Clear();
+                foreach (uint i in gActiveChannels)
                 {
-                    IntPtr eventPtr = IntPtr.Add(gEvent[i], j * eventSize);
-                    var evt = Marshal.PtrToStructure<CAEN_DGTZ_DPP_QDC_Event_t>(eventPtr);
-
-                    uint charge = (uint)(evt.Charge & 0xFFFF);
-                    gTotEvCnt++;
-
-                    // Update histogram
-                    if (charge < HISTO_NBIN && charge >= CHARGE_LLD_CUT && charge <= CHARGE_ULD_CUT && evt.Overrange == 0)
+                    for (int j = 0; j < NumEvents[i]; ++j)
                     {
-                        gHisto[i][charge]++;
-                    }
+                        IntPtr eventPtr = IntPtr.Add(gEvent[i], j * eventSize);
+                        var evt = Marshal.PtrToStructure<CAEN_DGTZ_DPP_QDC_Event_t>(eventPtr);
 
-         
+                        uint charge = (uint)(evt.Charge & 0xFFFF);
+                        gTotEvCnt++;
 
-                     gCurrTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                    // Plot histogram
-                    if ((dpp_qdc.gCurrTime - dpp_qdc.gPrevHPlotTime) > 1000)
-                    {
-                        var histo = dpp_qdc.gHisto[gActiveChannel];
-
-                        // Mettre à jour les valeurs en place sans recréer l'objet
-                        Dispatcher.Invoke(() =>
+                        // Update histogram
+                        if (charge < HISTO_NBIN && charge >= CHARGE_LLD_CUT && charge <= CHARGE_ULD_CUT && evt.Overrange == 0)
                         {
-                            for (int k = 0; k < histo.Length && k < HistogramValues.Count && k < 1500; k++)
-                            {
-                                HistogramValues[k] = new ObservableValue(histo[k]);
-                            }
-
-                            gPrevHPlotTime = gCurrTime;
-                        });
-                    }
-
-
-
-                    gCurrTimeTag[i] = (uint)evt.TimeTag;
-
-                    // Handle time tag roll over
-                    if (evt.TimeTag < gPrevTimeTag[i])
-                        gETT[i]++;
-                    gExtendedTimeTag[i] = (uint)(((ulong)gETT[i] << 32) + (ulong)evt.TimeTag);
-
-                    // Save list
-                    if (gParams.SaveList != 0)
-                    {
-                        gListFiles[i].WriteLine($"{gExtendedTimeTag[i],-16}{evt.Charge,-8}");
-                    }
-
-                    // Plot waveform
-                    if (i == gActiveChannel && gParams.AcqMode == CAEN_DGTZ_DPP_AcqMode_t.CAEN_DGTZ_DPP_ACQ_MODE_Mixed &&
-                        (gCurrTime - gPrevWPlotTime) > 300 && charge >= CHARGE_LLD_CUT && charge <= CHARGE_ULD_CUT)
-                    {
-                        CAEN_DGTZ_DecodeDPPWaveforms(gHandle, eventPtr, gWaveforms);
-                        CAEN_DGTZ_DPP_QDC_Waveforms_t wf = Marshal.PtrToStructure<CAEN_DGTZ_DPP_QDC_Waveforms_t>(gWaveforms);
-                        ushort[] trace1 = new ushort[wf.Ns];
-                        byte[] dtrace1 = new byte[wf.Ns];
-                        byte[] dtrace2 = new byte[wf.Ns];
-                        byte[] dtrace3 = new byte[wf.Ns];
-                        byte[] dtrace4 = new byte[wf.Ns];
-
-                        if (wf.Trace1 != IntPtr.Zero)
-                            Marshal.Copy(wf.Trace1, (short[])(object)trace1, 0, (int)wf.Ns);
-
-                        if (wf.DTrace1 != IntPtr.Zero)
-                            Marshal.Copy(wf.DTrace1, dtrace1, 0, (int)wf.Ns);
-
-                        if (wf.DTrace2 != IntPtr.Zero)
-                            Marshal.Copy(wf.DTrace2, dtrace2, 0, (int)wf.Ns);
-
-                        if (wf.DTrace3 != IntPtr.Zero)
-                            Marshal.Copy(wf.DTrace3, dtrace3, 0, (int)wf.Ns);
-
-                        if (wf.DTrace4 != IntPtr.Zero)
-                            Marshal.Copy(wf.DTrace4, dtrace4, 0, (int)wf.Ns);
-
-                        using (var writer = new StreamWriter(plotwave_file))
-                        {
-                            for (int k = 0; k < wf.Ns; k++)
-                            {
-                                int v1 = trace1[k];
-                                int v2 = 2000 + 200 * dtrace1[k];
-                                int v3 = 1000 + 200 * dtrace2[k];
-                                int v4 = 500 + 200 * dtrace3[k];
-                                int v5 = 100 + 200 * dtrace4[k];
-
-                                writer.WriteLine($"{v1} {v2} {v3} {v4} {v5}");
-                            }
+                            gHisto[i][charge]++;
                         }
-                        var plotCmd = $"plot '{plotwave_file}' u 1 t 'Input' w step, '{plotwave_file}' u 2 t 'Gate' w step, '{plotwave_file}' u 3 t 'Trigger' w step, '{plotwave_file}' u 4 t 'TrgHoldOff' w step, '{plotwave_file}' u 5 t 'OverThr' w step";
-                        gWavePlotFile.WriteLine(plotCmd);
-                        gWavePlotFile.Flush();
-                        gPrevWPlotTime = gCurrTime;
+
+
+
                     }
-
-                    gPrevTimeTag[i] = gCurrTimeTag[i];
-                }
-
-                gChEvCnt[i] += NumEvents[i];
-
-                if (gToggleTrace != 0)
-                {
-                    int probe;
-
-                    switch (gAnalogTrace)
+                      
+                    
+                    // Mettre à jour les valeurs en place sans recréer l'objet
+                    Dispatcher.Invoke(() =>
                     {
-                        case 0:
-                            probe = CAEN_DGTZ_DPP_VIRTUALPROBE_Input;
-                            break;
-                        case 1:
-                            probe = CAEN_DGTZ_DPP_VIRTUALPROBE_SmoothedInput;
-                            break;
-                        case 2:
-                            probe = CAEN_DGTZ_DPP_VIRTUALPROBE_Baseline;
-                            break;
-                        default:
-                            probe = CAEN_DGTZ_DPP_VIRTUALPROBE_Input;
-                            break;
-                    }
+                        //for (int k = 0; k < histo.Length && k < HistogramValues.Count && k < 1500; k++)
+                        //{
+                        //    HistogramValues[k] = new ObservableValue(histo[k]);
+                        //}
 
-                    ret = (int)CAEN_DGTZ_SetDPP_VirtualProbe(gHandle, (int)ANALOG_TRACE_1, probe);
-                    if (ret != (int)CAEN_DGTZ_ErrorCode.CAEN_DGTZ_Success)
-                    {
-                        Debug.WriteLine($"Error during CAEN_DGTZ_SetDPPVirtualprobe() call (ret = {ret}): exiting...");
-                        Environment.Exit(-1);
-                    }
 
-                    gToggleTrace = 0;
+                        double[] doubleArray = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray(); 
+
+                        var plotControl = new WpfPlot
+                        {
+                            Height = 150,
+                            Margin = new Thickness(0, 5, 0, 5)
+                        };
+
+                        var plt = plotControl.Plot;
+
+                        var bar = plt.Add.Bars(doubleArray);
+
+                        plt.Title($"Plot {PlotStack.Children.Count + 1}");
+
+                        PlotStack.Children.Add(plotControl);
+                        plotControl.Refresh();
+                    });
                 }
+                gPrevHPlotTime = gCurrTime;
+                gBytesRead += bsize;
             }
 
-            gBytesRead += bsize;
+            
             return 0;
         }
         private void PrintStatistics(uint refresh_time)
@@ -905,6 +869,143 @@ namespace HyperGamma
             gAcqrun = 0;
             gStopped = 1;
             gRestart = 1;
+        }
+
+        private void GammaCH1Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH1On)
+            {
+                isCH1On = true;
+                GammaCH1Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(0))
+                    gActiveChannels.Add(0);
+            }
+            else
+            {
+                isCH1On = false;
+                GammaCH1Button.Background = (Brush)this.Resources["GreyBackground"];
+                if (gActiveChannels.Contains(0))
+                    gActiveChannels.Remove(0);
+            }
+        }
+
+        private void GammaCH2Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH2On)
+            {
+                isCH2On = true;
+                GammaCH2Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(1))
+                    gActiveChannels.Add(1);
+            }
+            else
+            {
+                isCH2On = false;
+                GammaCH2Button.Background = (Brush)this.Resources["GreyBackground"];
+                if (gActiveChannels.Contains(1))
+                    gActiveChannels.Remove(1);
+            }
+        }
+
+        private void GammaCH3Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH3On)
+            {
+                isCH3On = true;
+                GammaCH3Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(2))
+                    gActiveChannels.Add(2);
+            }
+            else
+            {
+                isCH3On = false;
+                GammaCH3Button.Background = (Brush)this.Resources["GreyBackground"];
+                if (gActiveChannels.Contains(2))
+                    gActiveChannels.Remove(2);
+            }
+        }
+        private void GammaCH4Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH4On)
+            {
+                isCH4On = true;
+                GammaCH4Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(3))
+                    gActiveChannels.Add(3);
+            }
+            else
+            {
+                isCH4On = false;
+                GammaCH4Button.Background = (Brush)this.Resources["GreyBackground"];
+                gActiveChannels.Remove(3);
+            }
+        }
+
+        private void GammaCH5Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH5On)
+            {
+                isCH5On = true;
+                GammaCH5Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(4))
+                    gActiveChannels.Add(4);
+            }
+            else
+            {
+                isCH5On = false;
+                GammaCH5Button.Background = (Brush)this.Resources["GreyBackground"];
+                gActiveChannels.Remove(4);
+            }
+        }
+
+        private void GammaCH6Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH6On)
+            {
+                isCH6On = true;
+                GammaCH6Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(5))
+                    gActiveChannels.Add(5);
+            }
+            else
+            {
+                isCH6On = false;
+                GammaCH6Button.Background = (Brush)this.Resources["GreyBackground"];
+                gActiveChannels.Remove(5);
+            }
+        }
+        private void GammaCH7Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH7On)
+            {
+                isCH7On = true;
+                GammaCH7Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(6))
+                    gActiveChannels.Add(6);
+            }
+            else
+            {
+                isCH7On = false;
+                GammaCH7Button.Background = (Brush)this.Resources["GreyBackground"];
+                gActiveChannels.Remove(6);
+            }
+        }
+
+        private void GammaCH8Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isCH8On)
+            {
+                isCH8On = true;
+                GammaCH8Button.Background = (Brush)this.Resources["myDarkBlue"];
+                if (!gActiveChannels.Contains(7))
+                    gActiveChannels.Add(7);
+            }
+            else
+            {
+                isCH8On = false;
+                GammaCH8Button.Background = (Brush)this.Resources["GreyBackground"];
+                gActiveChannels.Remove(7);
+            }
         }
     }
 }

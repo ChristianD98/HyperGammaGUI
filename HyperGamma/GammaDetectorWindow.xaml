@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        xmlns:scott="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
         xmlns:local="clr-namespace:HyperGamma"
         mc:Ignorable="d"
         WindowState="Maximized"
@@ -57,14 +58,14 @@
                         <RowDefinition Height="35"/>
                         <RowDefinition Height="35"/>
                     </Grid.RowDefinitions>
-                    <Button x:Name="GammaCH1Button" Content="CH1" Height="30" Width="90" Grid.Row="0"/>
-                    <Button x:Name="GammaCH2Button" Content="CH2" Height="30" Width="90" Grid.Row="1"/>
-                    <Button x:Name="GammaCH3Button" Content="CH3" Height="30" Width="90" Grid.Row="2"/>
-                    <Button x:Name="GammaCH4Button" Content="CH4" Height="30" Width="90" Grid.Row="3"/>
-                    <Button x:Name="GammaCH5Button" Content="CH5" Height="30" Width="90" Grid.Row="4"/>
-                    <Button x:Name="GammaCH6Button" Content="CH6" Height="30" Width="90" Grid.Row="5"/>
-                    <Button x:Name="GammaCH7Button" Content="CH7" Height="30" Width="90" Grid.Row="6"/>
-                    <Button x:Name="GammaCH8Button" Content="CH8" Height="30" Width="90" Grid.Row="7"/>
+                    <Button x:Name="GammaCH1Button" Content="CH1" Height="30" Width="90" Grid.Row="0" Click="GammaCH1Button_Click"/>
+                    <Button x:Name="GammaCH2Button" Content="CH2" Height="30" Width="90" Grid.Row="1" Click="GammaCH2Button_Click"/>
+                    <Button x:Name="GammaCH3Button" Content="CH3" Height="30" Width="90" Grid.Row="2" Click="GammaCH3Button_Click"/>
+                    <Button x:Name="GammaCH4Button" Content="CH4" Height="30" Width="90" Grid.Row="3" Click="GammaCH4Button_Click"/>
+                    <Button x:Name="GammaCH5Button" Content="CH5" Height="30" Width="90" Grid.Row="4" Click="GammaCH5Button_Click"/>
+                    <Button x:Name="GammaCH6Button" Content="CH6" Height="30" Width="90" Grid.Row="5" Click="GammaCH6Button_Click"/>
+                    <Button x:Name="GammaCH7Button" Content="CH7" Height="30" Width="90" Grid.Row="6" Click="GammaCH7Button_Click"/>
+                    <Button x:Name="GammaCH8Button" Content="CH8" Height="30" Width="90" Grid.Row="7" Click="GammaCH8Button_Click"/>
                 </Grid>
 
                 <TextBlock Text="Symmetry" FontSize="20" FontWeight="Bold" Grid.Row="2"/>
@@ -119,36 +120,18 @@
                 </Grid>
                 
             </Grid>
+            
+           
 
             <Grid Grid.Column="1">
-                <lvc:CartesianChart Name="HistogramChart"
-                    DisableAnimations="True">
-                    <lvc:CartesianChart.Series>
-                        <lvc:ColumnSeries Title="Histogramme"
-                          Values="{Binding HistogramValues}"
-                          Fill="SteelBlue"
-                          ColumnPadding="0"
-                          MaxColumnWidth="1"
-                          StrokeThickness="0"/>
-                    </lvc:CartesianChart.Series>
-                    <lvc:CartesianChart.AxisX>
-                        <lvc:Axis ShowLabels="True" Labels="{Binding HistogramLabels}">
-                            <lvc:Axis.Separator>
-                                <lvc:Separator StrokeThickness="0" />
-                            </lvc:Axis.Separator>
-                        </lvc:Axis>
-                    </lvc:CartesianChart.AxisX>
-                    <lvc:CartesianChart.AxisY>
-                        <lvc:Axis Title="Counts">
-                            <lvc:Axis.Separator>
-                                <lvc:Separator StrokeThickness="0" />
-                            </lvc:Axis.Separator>
-                        </lvc:Axis>
-                    </lvc:CartesianChart.AxisY>
-                </lvc:CartesianChart>
 
+             
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="PlotStack" Orientation="Vertical"/>
+                </ScrollViewer>
             </Grid>
-            
+
         </Grid>
 
         
