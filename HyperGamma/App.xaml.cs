@@ -13,5 +13,15 @@ namespace HyperGamma
     /// </summary>
     public partial class App : Application
     {
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            var main = new MainWindow();
+            main.Show();
+
+            var gammaDetectorWindow = new GammaDetectorWindow(); // remplace par ta vraie classe
+            gammaDetectorWindow.Show();
+        }
     }
 }

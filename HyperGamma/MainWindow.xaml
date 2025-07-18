@@ -8,7 +8,7 @@
         Loaded="Window_Loaded"
         mc:Ignorable="d"
         WindowState="Maximized"
-        Title="HyperGamma" Height="900" MinHeight="620" Width="1500" MinWidth="750" Background="{DynamicResource DarkBackground}">
+        Title="HyperGamma" Height="1000" MinHeight="620" Width="1500" MinWidth="750" Background="{DynamicResource DarkBackground}">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -1538,6 +1538,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
@@ -1739,7 +1740,7 @@
                             <RowDefinition Height="25"/>
                             <RowDefinition Height="80"/>
                         </Grid.RowDefinitions>
-   
+
                         <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="0"/>
                         <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="1"/>
                         <TextBlock Text="Arduino" FontSize="14" Grid.Column="0"/>
@@ -1749,9 +1750,9 @@
                                 <RowDefinition Height="45"/>
                                 <RowDefinition Height="35"/>
                             </Grid.RowDefinitions>
-                            
+
                             <Button x:Name="connection" FontWeight="Bold" Height="35" Width="120" Content="Connection" Click="ConnectionButton" Grid.Row="0"/>
-                        
+
                             <Grid Grid.Row="1" HorizontalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -1770,8 +1771,8 @@
                             </Grid>
                         </Grid>
                     </Grid>
-                    
-                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="3"/>
+
+                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="4"/>
                 </Grid>
             </Grid>
         </Grid>
