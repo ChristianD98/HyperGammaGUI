@@ -34,6 +34,10 @@ namespace HyperGamma
 {
     public partial class MainWindow : Window
     {
+
+        GammaDetectorWindow gammaDetectorWindow ; 
+       
+
         private ThermalCameraManager cameraManager;
         private WriteableBitmap thermalBitmap;
         private bool measurement = false;
@@ -452,6 +456,12 @@ namespace HyperGamma
             WaterGraph.DisableAnimations = notAnimate;
             PolesGraph.DisableAnimations = notAnimate;
             ShimGradGraph.DisableAnimations = notAnimate;
+
+
+
+
+            gammaDetectorWindow = new GammaDetectorWindow(); // remplace par ta vraie classe
+            gammaDetectorWindow.Show();
 
         }
         private void Window_Loaded(object sender, RoutedEventArgs e) // all we need to load when the window opens
@@ -1096,6 +1106,7 @@ namespace HyperGamma
                 
                 measurementTimer++;
                 timerTextBlock.Text = TimeSpan.FromSeconds(measurementTimer).ToString(@"hh\:mm\:ss");
+                gammaDetectorWindow.updateTimerFromMain(timerTextBlock.Text);
             }
         }
         private void UpdateThermalImage(byte[] image) // Display the thermal image

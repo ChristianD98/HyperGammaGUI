@@ -35,7 +35,7 @@
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="45"/>
-                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
                     <RowDefinition Height="45"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
@@ -48,24 +48,9 @@
                 <TextBlock Text="Channels" FontSize="20" FontWeight="Bold" Grid.Row="0"/>
 
                 <Grid Grid.Row="1" Margin="0,10,0,10">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                    </Grid.RowDefinitions>
-                    <Button x:Name="GammaCH1Button" Content="CH1" Height="30" Width="90" Grid.Row="0" Click="GammaCH1Button_Click"/>
-                    <Button x:Name="GammaCH2Button" Content="CH2" Height="30" Width="90" Grid.Row="1" Click="GammaCH2Button_Click"/>
-                    <Button x:Name="GammaCH3Button" Content="CH3" Height="30" Width="90" Grid.Row="2" Click="GammaCH3Button_Click"/>
-                    <Button x:Name="GammaCH4Button" Content="CH4" Height="30" Width="90" Grid.Row="3" Click="GammaCH4Button_Click"/>
-                    <Button x:Name="GammaCH5Button" Content="CH5" Height="30" Width="90" Grid.Row="4" Click="GammaCH5Button_Click"/>
-                    <Button x:Name="GammaCH6Button" Content="CH6" Height="30" Width="90" Grid.Row="5" Click="GammaCH6Button_Click"/>
-                    <Button x:Name="GammaCH7Button" Content="CH7" Height="30" Width="90" Grid.Row="6" Click="GammaCH7Button_Click"/>
-                    <Button x:Name="GammaCH8Button" Content="CH8" Height="30" Width="90" Grid.Row="7" Click="GammaCH8Button_Click"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="ChannelButtonPanel" />
+                    </ScrollViewer>
                 </Grid>
 
                 <TextBlock Text="Symmetry" FontSize="20" FontWeight="Bold" Grid.Row="2"/>
@@ -89,8 +74,10 @@
                               Width="80"
                               HorizontalAlignment="Center"
                               FontSize="14" 
+                              MaxDropDownHeight="400"
                               Grid.Column="1" 
                               Grid.Row="0">
+                        <ComboBoxItem Content="CH0"/>
                         <ComboBoxItem Content="CH1"/>
                         <ComboBoxItem Content="CH2"/>
                         <ComboBoxItem Content="CH3"/>
@@ -99,15 +86,74 @@
                         <ComboBoxItem Content="CH6"/>
                         <ComboBoxItem Content="CH7"/>
                         <ComboBoxItem Content="CH8"/>
+                        <ComboBoxItem Content="CH9"/>
+                        <ComboBoxItem Content="CH10"/>
+                        <ComboBoxItem Content="CH11"/>
+                        <ComboBoxItem Content="CH12"/>
+                        <ComboBoxItem Content="CH13"/>
+                        <ComboBoxItem Content="CH14"/>
+                        <ComboBoxItem Content="CH15"/>
+                        <ComboBoxItem Content="CH16"/>
+                        <ComboBoxItem Content="CH17"/>
+                        <ComboBoxItem Content="CH18"/>
+                        <ComboBoxItem Content="CH19"/>
+                        <ComboBoxItem Content="CH20"/>
+                        <ComboBoxItem Content="CH21"/>
+                        <ComboBoxItem Content="CH22"/>
+                        <ComboBoxItem Content="CH23"/>
+                        <ComboBoxItem Content="CH24"/>
+                        <ComboBoxItem Content="CH25"/>
+                        <ComboBoxItem Content="CH26"/>
+                        <ComboBoxItem Content="CH27"/>
+                        <ComboBoxItem Content="CH28"/>
+                        <ComboBoxItem Content="CH29"/>
+                        <ComboBoxItem Content="CH30"/>
+                        <ComboBoxItem Content="CH31"/>
+                        <ComboBoxItem Content="CH32"/>
+                        <ComboBoxItem Content="CH33"/>
+                        <ComboBoxItem Content="CH34"/>
+                        <ComboBoxItem Content="CH35"/>
+                        <ComboBoxItem Content="CH36"/>
+                        <ComboBoxItem Content="CH37"/>
+                        <ComboBoxItem Content="CH38"/>
+                        <ComboBoxItem Content="CH39"/>
+                        <ComboBoxItem Content="CH40"/>
+                        <ComboBoxItem Content="CH41"/>
+                        <ComboBoxItem Content="CH42"/>
+                        <ComboBoxItem Content="CH43"/>
+                        <ComboBoxItem Content="CH44"/>
+                        <ComboBoxItem Content="CH45"/>
+                        <ComboBoxItem Content="CH46"/>
+                        <ComboBoxItem Content="CH47"/>
+                        <ComboBoxItem Content="CH48"/>
+                        <ComboBoxItem Content="CH49"/>
+                        <ComboBoxItem Content="CH50"/>
+                        <ComboBoxItem Content="CH51"/>
+                        <ComboBoxItem Content="CH52"/>
+                        <ComboBoxItem Content="CH53"/>
+                        <ComboBoxItem Content="CH54"/>
+                        <ComboBoxItem Content="CH55"/>
+                        <ComboBoxItem Content="CH56"/>
+                        <ComboBoxItem Content="CH57"/>
+                        <ComboBoxItem Content="CH58"/>
+                        <ComboBoxItem Content="CH59"/>
+                        <ComboBoxItem Content="CH60"/>
+                        <ComboBoxItem Content="CH61"/>
+                        <ComboBoxItem Content="CH62"/>
+                        <ComboBoxItem Content="CH63"/>
+
+                        <!-- Ajoute jusqu'à CH31 si nécessaire -->
                     </ComboBox>
-                    
+
                     <ComboBox SelectedIndex="0"
                               VerticalAlignment="Center"
                               Width="80"
                               HorizontalAlignment="Center"
                               FontSize="14" 
+                              MaxDropDownHeight="400"
                               Grid.Column="1" 
                               Grid.Row="1">
+                        <ComboBoxItem Content="CH0"/>
                         <ComboBoxItem Content="CH1"/>
                         <ComboBoxItem Content="CH2"/>
                         <ComboBoxItem Content="CH3"/>
@@ -116,6 +162,62 @@
                         <ComboBoxItem Content="CH6"/>
                         <ComboBoxItem Content="CH7"/>
                         <ComboBoxItem Content="CH8"/>
+                        <ComboBoxItem Content="CH9"/>
+                        <ComboBoxItem Content="CH10"/>
+                        <ComboBoxItem Content="CH11"/>
+                        <ComboBoxItem Content="CH12"/>
+                        <ComboBoxItem Content="CH13"/>
+                        <ComboBoxItem Content="CH14"/>
+                        <ComboBoxItem Content="CH15"/>
+                        <ComboBoxItem Content="CH16"/>
+                        <ComboBoxItem Content="CH17"/>
+                        <ComboBoxItem Content="CH18"/>
+                        <ComboBoxItem Content="CH19"/>
+                        <ComboBoxItem Content="CH20"/>
+                        <ComboBoxItem Content="CH21"/>
+                        <ComboBoxItem Content="CH22"/>
+                        <ComboBoxItem Content="CH23"/>
+                        <ComboBoxItem Content="CH24"/>
+                        <ComboBoxItem Content="CH25"/>
+                        <ComboBoxItem Content="CH26"/>
+                        <ComboBoxItem Content="CH27"/>
+                        <ComboBoxItem Content="CH28"/>
+                        <ComboBoxItem Content="CH29"/>
+                        <ComboBoxItem Content="CH30"/>
+                        <ComboBoxItem Content="CH31"/>
+                        <ComboBoxItem Content="CH32"/>
+                        <ComboBoxItem Content="CH33"/>
+                        <ComboBoxItem Content="CH34"/>
+                        <ComboBoxItem Content="CH35"/>
+                        <ComboBoxItem Content="CH36"/>
+                        <ComboBoxItem Content="CH37"/>
+                        <ComboBoxItem Content="CH38"/>
+                        <ComboBoxItem Content="CH39"/>
+                        <ComboBoxItem Content="CH40"/>
+                        <ComboBoxItem Content="CH41"/>
+                        <ComboBoxItem Content="CH42"/>
+                        <ComboBoxItem Content="CH43"/>
+                        <ComboBoxItem Content="CH44"/>
+                        <ComboBoxItem Content="CH45"/>
+                        <ComboBoxItem Content="CH46"/>
+                        <ComboBoxItem Content="CH47"/>
+                        <ComboBoxItem Content="CH48"/>
+                        <ComboBoxItem Content="CH49"/>
+                        <ComboBoxItem Content="CH50"/>
+                        <ComboBoxItem Content="CH51"/>
+                        <ComboBoxItem Content="CH52"/>
+                        <ComboBoxItem Content="CH53"/>
+                        <ComboBoxItem Content="CH54"/>
+                        <ComboBoxItem Content="CH55"/>
+                        <ComboBoxItem Content="CH56"/>
+                        <ComboBoxItem Content="CH57"/>
+                        <ComboBoxItem Content="CH58"/>
+                        <ComboBoxItem Content="CH59"/>
+                        <ComboBoxItem Content="CH60"/>
+                        <ComboBoxItem Content="CH61"/>
+                        <ComboBoxItem Content="CH62"/>
+                        <ComboBoxItem Content="CH63"/>
+
                     </ComboBox>
                 </Grid>
                 
@@ -133,9 +235,6 @@
             </Grid>
 
         </Grid>
-
-        
-        
 
         <!-- Measurement START and STOP -->
         <Grid Height="50" VerticalAlignment="Bottom" Background="{StaticResource DarkBackground}" Grid.Row="1">

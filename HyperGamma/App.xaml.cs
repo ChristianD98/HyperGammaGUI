@@ -20,8 +20,7 @@ namespace HyperGamma
             var main = new MainWindow();
             main.Show();
 
-            var gammaDetectorWindow = new GammaDetectorWindow(); // remplace par ta vraie classe
-            gammaDetectorWindow.Show();
+            
         }
     }
 }

@@ -29,10 +29,12 @@ using System.Data.Common;
 using System.Xml.Linq;
 using ScottPlot;
 using ScottPlot.Colormaps;
+using ScottPlot.TickGenerators;
 using System.Collections;
 using ScottPlot.Plottables;
 using ScottPlot.WPF;
 using System.Reflection.Emit;
+using System.Text.RegularExpressions;
 
 
 namespace HyperGamma
@@ -42,9 +44,6 @@ namespace HyperGamma
     /// </summary>
     public partial class GammaDetectorWindow : Window
     {
-        public ChartValues<ObservableValue> HistogramValues { get; set; }
-        public List<string> HistogramLabels { get; set; }
-
         string home_directory = @"C:\Users\Gamma_MRI";
         string configFile = "C:\\Users\\Gamma_MRI\\CAENDPP-QDC_Demo\\config.txt";
         string plotdata_file = "C:\\Users\\Gamma_MRI\\CAENDPP-QDC_Demo\\PlotData.txt";
@@ -57,28 +56,32 @@ namespace HyperGamma
 
         private List<ScottPlot.Plottables.BarPlot> barPlots;
 
-        private bool isCH1On = false;
-        private bool isCH2On = false;
-        private bool isCH3On = false;
-        private bool isCH4On = false;
-        private bool isCH5On = false;
-        private bool isCH6On = false;
-        private bool isCH7On = false;
-        private bool isCH8On = false;
+        private Dictionary<int, bool> channelStates = new Dictionary<int, bool>();
 
+        
+
+        // Colors
+        private System.Windows.Media.Color blue;
+        private Brush blueStroke;
+        private Brush blueFill;
+        private System.Windows.Media.Color green;
+        private Brush greenStroke;
+        private Brush greenFill;
+        private System.Windows.Media.Color yellow;
+        private Brush yellowStroke;
+        private Brush yellowFill;
+        private System.Windows.Media.Color red;
+        private Brush redStroke;
+        private Brush redFill;
+        private Brush textColorBrush;
+
+        private TimeSpan acquisitionElapsed = TimeSpan.Zero;
+        private DateTime? lastTimerUpdate = null;
 
         public GammaDetectorWindow()
         {
             InitializeComponent();
-
-            //HistogramValues = new ChartValues<ObservableValue>(Enumerable.Range(0, 8192).Select(_ => new ObservableValue(0)));
-            //HistogramLabels = new List<string>();
             DataContext = this;
-
-            var values = new ObservableValue[1500];
-            for (int i = 0; i < values.Length; i++)
-                values[i] = new ObservableValue(0);
-            HistogramValues = new ChartValues<ObservableValue>(values);
 
             // Explicitly initialize DPPParams if not using the constructor approach
             gParams.DPPParams = new CAEN_DGTZ_DPP_QDC_Params_t(); // Initialize DPPParams
@@ -87,31 +90,47 @@ namespace HyperGamma
             gParams.DefaultTriggerThr = new uint(); // Assign a default value for DefaultTriggerThr
             gParams.TriggerThreshold = new uint[MAX_CHANNELS];
 
-            /*
-        // give the plot a dark background with light text
-            MyScottPlot.Plot.FigureBackground.Color = new ScottPlot.Color("#1c1c1e");
-            MyScottPlot.Plot.Axes.Color(new ScottPlot.Color("#888888"));
-
-            // shade regions between major grid lines
-            MyScottPlot.Plot.Grid.XAxisStyle.FillColor1 = new ScottPlot.Color("#888888").WithAlpha(10);
-            MyScottPlot.Plot.Grid.YAxisStyle.FillColor1 = new ScottPlot.Color("#888888").WithAlpha(10);
-
-            // set grid line colors
-            MyScottPlot.Plot.Grid.XAxisStyle.MajorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(15);
-            MyScottPlot.Plot.Grid.YAxisStyle.MajorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(15);
-            MyScottPlot.Plot.Grid.XAxisStyle.MinorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(5);
-            MyScottPlot.Plot.Grid.YAxisStyle.MinorLineStyle.Color = ScottPlot.Colors.White.WithAlpha(5);
-
-            // enable minor grid lines by defining a positive width
-            MyScottPlot.Plot.Grid.XAxisStyle.MinorLineStyle.Width = 1;
-            MyScottPlot.Plot.Grid.YAxisStyle.MinorLineStyle.Width = 1;
-            MyScottPlot.Refresh();
-
-            */
-
             acqTimer = new DispatcherTimer();
             acqTimer.Interval = TimeSpan.FromMilliseconds(100);
             acqTimer.Tick += AcqTimer_Tick;
+
+            // Colors           
+            blueStroke = (Brush)this.Resources["myBlue"];
+            blue = ((SolidColorBrush)this.Resources["myBlue"]).Color;
+            blueFill = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, blue.R, blue.G, blue.B));
+            blueFill.Freeze();
+            greenStroke = (Brush)this.Resources["myGreen"];
+            green = ((SolidColorBrush)this.Resources["myGreen"]).Color;
+            greenFill = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, green.R, green.G, green.B));
+            greenFill.Freeze();
+            yellowStroke = (Brush)this.Resources["myYellow"];
+            yellow = ((SolidColorBrush)this.Resources["myYellow"]).Color;
+            yellowFill = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, yellow.R, yellow.G, yellow.B));
+            yellowFill.Freeze();
+            redStroke = (Brush)this.Resources["myRed"];
+            red = ((SolidColorBrush)this.Resources["myRed"]).Color;
+            redFill = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, red.R, red.G, red.B));
+            redFill.Freeze();
+            textColorBrush = (Brush)this.Resources["TextColor"];
+
+            for (int ch = 0; ch < MAX_CHANNELS; ch++)
+            {
+                Button btn = new Button
+                {
+                    Name = $"GammaCH{ch}Button",
+                    Content = $"CH{ch}",
+                    Height = 30,
+                    Width = 90,
+                    Margin = new Thickness(2)
+                };
+                btn.Click += GammaCHButton_Click;
+
+                // Add to a StackPanel named `ChannelButtonPanel`
+                ChannelButtonPanel.Children.Add(btn);
+
+                // Also init state
+                channelStates[ch] = false;
+            }
 
             int ret;
             // Set Parameters (default values or read from config file)
@@ -157,6 +176,19 @@ namespace HyperGamma
                 acqTimer.Stop();
             }
             PrintStatistics(REFRESH_RATE);
+
+            if (lastTimerUpdate == null || (DateTime.Now - lastTimerUpdate.Value).TotalSeconds >= 1)
+            {
+                acquisitionElapsed = acquisitionElapsed.Add(TimeSpan.FromSeconds(1));
+                timerTextBlock.Text = acquisitionElapsed.ToString(@"hh\:mm\:ss");
+                
+                lastTimerUpdate = DateTime.Now;
+            }
+        }
+
+        public void updateTimerFromMain(string time)
+        {
+            timerTextBlock.Text = time;
         }
         private int SetupParameters(ref BoardParameters ourparams, string fname)
         {
@@ -765,45 +797,82 @@ namespace HyperGamma
                         {
                             gHisto[i][charge]++;
                         }
-
-
-
                     }
-                      
                     
-                    // Mettre à jour les valeurs en place sans recréer l'objet
                     Dispatcher.Invoke(() =>
                     {
-                        //for (int k = 0; k < histo.Length && k < HistogramValues.Count && k < 1500; k++)
-                        //{
-                        //    HistogramValues[k] = new ObservableValue(histo[k]);
-                        //}
-
-
                         double[] doubleArray = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray(); 
 
                         var plotControl = new WpfPlot
                         {
-                            Height = 150,
-                            Margin = new Thickness(0, 5, 0, 5)
+                            Height = (this.Height - 90) / gActiveChannels.Count, // -50 offset for the start measurment bar
                         };
 
                         var plt = plotControl.Plot;
+                        plotControl.Name = "CH" + i.ToString();
 
-                        var bar = plt.Add.Bars(doubleArray);
+                        var barPlot = plt.Add.Bars(doubleArray);
 
-                        plt.Title($"Plot {PlotStack.Children.Count + 1}");
+                        foreach (var bar in barPlot.Bars)
+                        {
+                            bar.LineWidth = 1;
+                            bar.LineColor = new ScottPlot.Color(blue.R, blue.G, blue.B);
+                        }
 
+                        // === THEME SOMBRE ===
+                        ScottPlot.TickGenerators.NumericAutomatic myTickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
+                        myTickGenerator.LabelFormatter = CustomFormatter;
+                        plt.Axes.Left.TickGenerator = myTickGenerator;
+                        plt.Axes.AutoScale();
+                        var limits = plt.Axes.GetLimits();
+                        plt.Axes.SetLimits(0, limits.Right, 0, limits.Top);
+                        plt.FigureBackground.Color = new ScottPlot.Color("#1c1c1e");
+                        plt.Axes.Color(new ScottPlot.Color("#888888"));
+
+                        plt.Grid.XAxisStyle.MajorLineStyle.IsVisible = false;
+                        plt.Grid.XAxisStyle.MinorLineStyle.IsVisible = false;
+                        plt.Grid.YAxisStyle.MajorLineStyle.IsVisible = false;
+                        plt.Grid.YAxisStyle.MinorLineStyle.IsVisible = false;
+                        // =====================
+                        
+                        plt.Title($"Channel {i}");
                         PlotStack.Children.Add(plotControl);
+                        SortPlotsByTitle();
+
                         plotControl.Refresh();
                     });
                 }
                 gPrevHPlotTime = gCurrTime;
                 gBytesRead += bsize;
             }
-
-            
             return 0;
+        }
+        static string CustomFormatter(double arg)
+        {
+            if (arg == Math.Floor(arg)) // whole number 
+            {
+                return arg.ToString();
+            }
+            else
+                return "";
+        }
+        private void SortPlotsByTitle()
+        {
+            // Get all WpfPlot items from the StackPanel
+            var plots = PlotStack.Children.OfType<WpfPlot>().ToList();
+
+            // Parse the numeric suffix from each plot's title
+            var sorted = plots.OrderBy(p =>
+            {
+                string title = p.Name;
+                string numberPart = new string(title.Where(char.IsDigit).ToArray());
+                return int.TryParse(numberPart, out int number) ? number : int.MaxValue;
+            }).ToList();
+
+            // Clear and re-add in sorted order
+            PlotStack.Children.Clear();
+            foreach (var plot in sorted)
+                PlotStack.Children.Add(plot);
         }
         private void PrintStatistics(uint refresh_time)
         {
@@ -870,141 +939,30 @@ namespace HyperGamma
             gStopped = 1;
             gRestart = 1;
         }
+        private void GammaCHButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn)
+            {
+                // Extract channel number from button name (e.g. "GammaCH3Button" => 3)
+                string name = btn.Name;
+                Match match = Regex.Match(name, @"GammaCH(\d+)Button");
+                if (match.Success && int.TryParse(match.Groups[1].Value, out int channel))
+                {
+                    bool isOn = channelStates[channel];
+                    channelStates[channel] = !isOn;
 
-        private void GammaCH1Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH1On)
-            {
-                isCH1On = true;
-                GammaCH1Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(0))
-                    gActiveChannels.Add(0);
-            }
-            else
-            {
-                isCH1On = false;
-                GammaCH1Button.Background = (Brush)this.Resources["GreyBackground"];
-                if (gActiveChannels.Contains(0))
-                    gActiveChannels.Remove(0);
-            }
-        }
+                    btn.Background = (Brush)this.Resources[isOn ? "GreyBackground" : "myDarkBlue"];
 
-        private void GammaCH2Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH2On)
-            {
-                isCH2On = true;
-                GammaCH2Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(1))
-                    gActiveChannels.Add(1);
-            }
-            else
-            {
-                isCH2On = false;
-                GammaCH2Button.Background = (Brush)this.Resources["GreyBackground"];
-                if (gActiveChannels.Contains(1))
-                    gActiveChannels.Remove(1);
-            }
-        }
-
-        private void GammaCH3Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH3On)
-            {
-                isCH3On = true;
-                GammaCH3Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(2))
-                    gActiveChannels.Add(2);
-            }
-            else
-            {
-                isCH3On = false;
-                GammaCH3Button.Background = (Brush)this.Resources["GreyBackground"];
-                if (gActiveChannels.Contains(2))
-                    gActiveChannels.Remove(2);
-            }
-        }
-        private void GammaCH4Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH4On)
-            {
-                isCH4On = true;
-                GammaCH4Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(3))
-                    gActiveChannels.Add(3);
-            }
-            else
-            {
-                isCH4On = false;
-                GammaCH4Button.Background = (Brush)this.Resources["GreyBackground"];
-                gActiveChannels.Remove(3);
-            }
-        }
-
-        private void GammaCH5Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH5On)
-            {
-                isCH5On = true;
-                GammaCH5Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(4))
-                    gActiveChannels.Add(4);
-            }
-            else
-            {
-                isCH5On = false;
-                GammaCH5Button.Background = (Brush)this.Resources["GreyBackground"];
-                gActiveChannels.Remove(4);
-            }
-        }
-
-        private void GammaCH6Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH6On)
-            {
-                isCH6On = true;
-                GammaCH6Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(5))
-                    gActiveChannels.Add(5);
-            }
-            else
-            {
-                isCH6On = false;
-                GammaCH6Button.Background = (Brush)this.Resources["GreyBackground"];
-                gActiveChannels.Remove(5);
-            }
-        }
-        private void GammaCH7Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH7On)
-            {
-                isCH7On = true;
-                GammaCH7Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(6))
-                    gActiveChannels.Add(6);
-            }
-            else
-            {
-                isCH7On = false;
-                GammaCH7Button.Background = (Brush)this.Resources["GreyBackground"];
-                gActiveChannels.Remove(6);
-            }
-        }
-
-        private void GammaCH8Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (!isCH8On)
-            {
-                isCH8On = true;
-                GammaCH8Button.Background = (Brush)this.Resources["myDarkBlue"];
-                if (!gActiveChannels.Contains(7))
-                    gActiveChannels.Add(7);
-            }
-            else
-            {
-                isCH8On = false;
-                GammaCH8Button.Background = (Brush)this.Resources["GreyBackground"];
-                gActiveChannels.Remove(7);
+                    if (!isOn)
+                    {
+                        if (!gActiveChannels.Contains((uint)channel))
+                            gActiveChannels.Add((uint)channel);
+                    }
+                    else
+                    {
+                        gActiveChannels.Remove((uint)channel);
+                    }
+                }
             }
         }
     }
