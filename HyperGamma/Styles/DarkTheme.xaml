@@ -22,7 +22,6 @@
     <ImageSource x:Key="OvenIcon">pack://application:,,,/Images/oven_icon_white.png</ImageSource>
     <ImageSource x:Key="MagnetIcon">pack://application:,,,/Images/magnet_icon_white.png</ImageSource>
     <ImageSource x:Key="TTLIcon">pack://application:,,,/Images/TTL_icon_white.png</ImageSource>
-    <ImageSource x:Key="GammaIcon">pack://application:,,,/Images/gamma_ray_icon_white.png</ImageSource>
     
     <!-- Style pour les onglets (TabItem) -->
     <Style TargetType="TabItem">
@@ -62,7 +61,7 @@
           Placement="Bottom"
           StaysOpen="False">
                             <Border BorderThickness="0" Background="#1E1E1E">
-                                <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer>
                                     <StackPanel IsItemsHost="True"/>
                                 </ScrollViewer>
                             </Border>
