@@ -3,32 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\hypergamma\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|c:\\users\\gamma_mri\\documents\\gitedu\\hypergammagui\\hypergamma\\gammadetectorwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\gammadetectorwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\hypergamma\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\hypergamma\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
       "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|c:\\users\\gamma_mri\\documents\\gitedu\\hypergammagui\\hypergamma\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\app.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|c:\\users\\gamma_mri\\documents\\gitedu\\hypergammagui\\hypergamma\\app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\hypergamma\\gammadetectorwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\gammadetectorwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\hypergamma\\classes\\dpp_qdc.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{AA434619-4E20-4C39-B06C-00402C55E940}|HyperGamma\\HyperGamma.csproj|solutionrelative:hypergamma\\classes\\dpp_qdc.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -38,7 +22,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Bookmark",
@@ -46,53 +30,28 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "App.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\App.xaml.cs",
-              "RelativeDocumentMoniker": "HyperGamma\\App.xaml.cs",
-              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\App.xaml.cs",
-              "RelativeToolTip": "HyperGamma\\App.xaml.cs",
-              "ViewState": "AQIAAAMAAAAAAAAAAAAAABYAAAAMAAAA",
+              "DocumentIndex": 0,
+              "Title": "GammaDetectorWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\GammaDetectorWindow.xaml.cs",
+              "RelativeDocumentMoniker": "HyperGamma\\GammaDetectorWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\GammaDetectorWindow.xaml.cs",
+              "RelativeToolTip": "HyperGamma\\GammaDetectorWindow.xaml.cs",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAgAAAAlAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-07-21T14:36:44.434Z",
+              "WhenOpened": "2025-07-21T15:06:27.801Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "App.xaml",
-              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\App.xaml",
-              "RelativeDocumentMoniker": "HyperGamma\\App.xaml",
-              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\App.xaml",
-              "RelativeToolTip": "HyperGamma\\App.xaml",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2025-07-21T14:36:38.27Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "dpp_qdc.cs",
-              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\Classes\\dpp_qdc.cs",
-              "RelativeDocumentMoniker": "HyperGamma\\Classes\\dpp_qdc.cs",
-              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\Classes\\dpp_qdc.cs",
-              "RelativeToolTip": "HyperGamma\\Classes\\dpp_qdc.cs",
-              "ViewState": "AQIAAEUAAAAAAAAAAAAewFEAAAAIAAAA",
+              "DocumentIndex": 1,
+              "Title": "MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\MainWindow.xaml.cs",
+              "RelativeDocumentMoniker": "HyperGamma\\MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\MainWindow.xaml.cs",
+              "RelativeToolTip": "HyperGamma\\MainWindow.xaml.cs",
+              "ViewState": "AgIAAMcEAAAAAAAAAAAswM0EAABjAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-07-18T13:38:50.036Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "GammaDetectorWindow.xaml",
-              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\GammaDetectorWindow.xaml",
-              "RelativeDocumentMoniker": "HyperGamma\\GammaDetectorWindow.xaml",
-              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\GammaDetectorWindow.xaml",
-              "RelativeToolTip": "HyperGamma\\GammaDetectorWindow.xaml",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2025-07-17T09:23:06.356Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-02-18T16:33:14.211Z"
             },
             {
               "$type": "Document",
@@ -103,34 +62,7 @@
               "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\MainWindow.xaml",
               "RelativeToolTip": "HyperGamma\\MainWindow.xaml",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2025-05-22T14:44:21.031Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "GammaDetectorWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\GammaDetectorWindow.xaml.cs",
-              "RelativeDocumentMoniker": "HyperGamma\\GammaDetectorWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\GammaDetectorWindow.xaml.cs",
-              "RelativeToolTip": "HyperGamma\\GammaDetectorWindow.xaml.cs",
-              "ViewState": "AQIAAK0AAAAAAAAAAAAWwLkAAAANAAAA",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-07-17T09:23:14.321Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\MainWindow.xaml.cs",
-              "RelativeDocumentMoniker": "HyperGamma\\MainWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\Gamma_MRI\\Documents\\GitEdu\\hypergammagui\\HyperGamma\\MainWindow.xaml.cs",
-              "RelativeToolTip": "HyperGamma\\MainWindow.xaml.cs",
-              "ViewState": "AQIAACIEAAAAAAAAAAAnwDUEAABNAAAA",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-02-18T16:33:14.211Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-05-22T14:44:21.031Z"
             }
           ]
         }

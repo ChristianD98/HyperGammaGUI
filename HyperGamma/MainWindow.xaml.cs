@@ -29,22 +29,22 @@ using System.IO.Ports;
 using System.Management;
 using System.Text.RegularExpressions;
 using System.Net.Sockets;
+using System.ComponentModel;
 
 namespace HyperGamma
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : Window, INotifyPropertyChanged
     {
-
-        GammaDetectorWindow gammaDetectorWindow ; 
-       
+        GammaDetectorWindow gammaDetectorWindow;
 
         private ThermalCameraManager cameraManager;
         private WriteableBitmap thermalBitmap;
         private bool measurement = false;
         private bool isLaserCoolingOn = false;
         private bool isLaserOn = false;
-        private bool isHeatOn = false;
-        private bool isWaterPumpOn = false;
+        private bool isOvenHeatOn = false;
+        private bool isOvenPumpOn = false;
+        private bool isWaterFanOn = false;
         private double SafetyLimit = 30.0;
         private Border RestrictedZone;
         private Thumb safetyLimitMarker;
@@ -61,15 +61,84 @@ namespace HyperGamma
         private float newLaserLimitSetPoint = 0;
         private float currentLaserLimitSetPoint = 0;
         private float newLaserCurrentSetPoint = 0;
-        private float currentLaserCurrentSetPoint = 0;
         private float newOvenTempSetPoint = 0;
-        private float currentOvenTempSetPoint = 0;
         private float newWaterTempSetPoint = 0;
-        private float currentWaterTempSetPoint = 0;
         private float newPolesTempSetPoint = 0;
-        private float currentPolesTempSetPoint = 0;
         private float newShimTempSetPoint = 0;
-        private float currentShimTempSetPoint = 0;
+
+        private double _currentLaserCurrentSetPoint;
+        public double currentLaserCurrentSetPoint
+        {
+            get => _currentLaserCurrentSetPoint;
+            set
+            {
+                if (_currentLaserCurrentSetPoint != value)
+                {
+                    _currentLaserCurrentSetPoint = value;
+                    OnPropertyChanged(nameof(currentLaserCurrentSetPoint));
+                }
+            }
+        }
+
+        private double _currentOvenTempSetPoint;
+        public double currentOvenTempSetPoint
+        {
+            get => _currentOvenTempSetPoint;
+            set
+            {
+                if (_currentOvenTempSetPoint != value)
+                {
+                    _currentOvenTempSetPoint = value;
+                    OnPropertyChanged(nameof(currentOvenTempSetPoint));
+                }
+            }
+        }
+
+        private double _currentWaterTempSetPoint;
+        public double currentWaterTempSetPoint
+        {
+            get => _currentWaterTempSetPoint;
+            set
+            {
+                if (_currentWaterTempSetPoint != value)
+                {
+                    _currentWaterTempSetPoint = value;
+                    OnPropertyChanged(nameof(currentWaterTempSetPoint));
+                }
+            }
+        }
+
+        private double _currentPolesTempSetPoint;
+        public double currentPolesTempSetPoint
+        {
+            get => _currentPolesTempSetPoint;
+            set
+            {
+                if (_currentPolesTempSetPoint != value)
+                {
+                    _currentPolesTempSetPoint = value;
+                    OnPropertyChanged(nameof(currentPolesTempSetPoint));
+                }
+            }
+        }
+
+        private double _currentShimTempSetPoint;
+        public double currentShimTempSetPoint
+        {
+            get => _currentShimTempSetPoint;
+            set
+            {
+                if (_currentShimTempSetPoint != value)
+                {
+                    _currentShimTempSetPoint = value;
+                    OnPropertyChanged(nameof(currentShimTempSetPoint));
+                }
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected void OnPropertyChanged(string name)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
         private DispatcherTimer GraphTimer;
         private DispatcherTimer Timer;
@@ -92,12 +161,20 @@ namespace HyperGamma
         // Colors
         private Brush blueStroke;
         private Brush blueFill;
+        private Brush darkBlueStroke;
+        private Brush darkBlueFill;
         private Brush greenStroke;
         private Brush greenFill;
         private Brush yellowStroke;
         private Brush yellowFill;
+        private Brush orangeStroke;
+        private Brush orangeFill;
         private Brush redStroke;
         private Brush redFill;
+        private Brush pinkStroke;
+        private Brush pinkFill;
+        private Brush purpleStroke;
+        private Brush purpleFill;
         private Brush textColorBrush;
 
         private Style greenButtonStyle;
@@ -121,6 +198,7 @@ namespace HyperGamma
         {
             InitializeComponent();
             StartDeviceWatcher();
+            DataContext = this;
 
             // Arduino Communication Initialization
             gammaCOMMS = new GammaSCPI();
@@ -155,6 +233,12 @@ namespace HyperGamma
             var blue = ((SolidColorBrush)this.Resources["myBlue"]).Color;
             blueFill = new SolidColorBrush(Color.FromArgb(20, blue.R, blue.G, blue.B));
             blueFill.Freeze();
+
+            darkBlueStroke = (Brush)this.Resources["myDarkBlue"];
+            var darkBlue = ((SolidColorBrush)this.Resources["myDarkBlue"]).Color;
+            darkBlueFill = new SolidColorBrush(Color.FromArgb(20, darkBlue.R, darkBlue.G, darkBlue.B));
+            darkBlueFill.Freeze();
+
             greenStroke = (Brush)this.Resources["myGreen"];
             var green = ((SolidColorBrush)this.Resources["myGreen"]).Color;
             greenFill = new SolidColorBrush(Color.FromArgb(20, green.R, green.G, green.B));
@@ -163,10 +247,27 @@ namespace HyperGamma
             var yellow = ((SolidColorBrush)this.Resources["myYellow"]).Color;
             yellowFill = new SolidColorBrush(Color.FromArgb(20, yellow.R, yellow.G, yellow.B));
             yellowFill.Freeze();
+
+            orangeStroke = (Brush)this.Resources["myOrange"];
+            var orange = ((SolidColorBrush)this.Resources["myOrange"]).Color;
+            orangeFill = new SolidColorBrush(Color.FromArgb(20, orange.R, orange.G, orange.B));
+            orangeFill.Freeze();
+
             redStroke = (Brush)this.Resources["myRed"];
             var red = ((SolidColorBrush)this.Resources["myRed"]).Color;
             redFill = new SolidColorBrush(Color.FromArgb(20, red.R, red.G, red.B));
             redFill.Freeze();
+
+            pinkStroke = (Brush)this.Resources["myPink"];
+            var pink = ((SolidColorBrush)this.Resources["myPink"]).Color;
+            pinkFill = new SolidColorBrush(Color.FromArgb(20, pink.R, pink.G, pink.B));
+            pinkFill.Freeze();
+
+            purpleStroke = (Brush)this.Resources["myPurple"];
+            var purple = ((SolidColorBrush)this.Resources["myPurple"]).Color;
+            purpleFill = new SolidColorBrush(Color.FromArgb(20, purple.R, purple.G, purple.B));
+            purpleFill.Freeze();
+
             textColorBrush = (Brush)this.Resources["TextColor"];
 
             greenButtonStyle = (Style)FindResource("StartButtonStyle");
@@ -298,9 +399,19 @@ namespace HyperGamma
                 },
                 new LineSeries
                 {
-                    Title = "State",
+                    Title = "Heat",
                     Values = new ChartValues<ObservablePoint>(),
                     Stroke = redStroke,
+                    Fill = Brushes.Transparent,
+                    ScalesYAt = 1,
+                    PointGeometry = null,
+                    LineSmoothness = 0,
+                },
+                new LineSeries
+                {
+                    Title = "Pump",
+                    Values = new ChartValues<ObservablePoint>(),
+                    Stroke = purpleStroke,
                     Fill = Brushes.Transparent,
                     ScalesYAt = 1,
                     PointGeometry = null,
@@ -347,9 +458,9 @@ namespace HyperGamma
                 },
                 new LineSeries
                 {
-                    Title = "State",
+                    Title = "Fan",
                     Values = new ChartValues<ObservablePoint>(),
-                    Stroke = redStroke,
+                    Stroke = pinkStroke,
                     Fill = Brushes.Transparent,
                     ScalesYAt = 1,
                     PointGeometry = null,
@@ -439,7 +550,6 @@ namespace HyperGamma
                 },
             };
 
-
             // Animation
             bool notAnimate = true;
             LaserGraph.DisableAnimations = notAnimate;
@@ -457,12 +567,8 @@ namespace HyperGamma
             PolesGraph.DisableAnimations = notAnimate;
             ShimGradGraph.DisableAnimations = notAnimate;
 
-
-
-
             gammaDetectorWindow = new GammaDetectorWindow(); // remplace par ta vraie classe
             gammaDetectorWindow.Show();
-
         }
         private void Window_Loaded(object sender, RoutedEventArgs e) // all we need to load when the window opens
         {
@@ -622,7 +728,7 @@ namespace HyperGamma
                 Title = showTitle ? "\nTime (s)" : null
             };
         }
-        private void GUI_Timer(object sender, EventArgs e)
+        private async void GUI_Timer(object sender, EventArgs e)
         {
             if (isLaserCoolingOn)
             {
@@ -719,17 +825,33 @@ namespace HyperGamma
                 // Check if the Oven heater is active
                 if (gammaCOMMS.data["OVEN:HT?"] == 1)
                 {
-                    isHeatOn = true;
-                    heatButton.Content = "ON";
-                    heatButton.Background = (Brush)this.Resources["myDarkBlue"];
-                    OvenActive.LedColor = Colors.Green;
+                    isOvenHeatOn = true;
+                    OvenHeatButton.Content = "ON";
+                    OvenHeatButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    OvenHeatActive.LedColor = Colors.Green;
                 }
                 else if (gammaCOMMS.data["OVEN:HT?"] == 0)
                 {
-                    isHeatOn = false;
-                    heatButton.Content = "OFF";
-                    heatButton.Background = (Brush)this.Resources["GreyBackground"];
-                    OvenActive.LedColor = Colors.Red;
+                    isOvenHeatOn = false;
+                    OvenHeatButton.Content = "OFF";
+                    OvenHeatButton.Background = (Brush)this.Resources["GreyBackground"];
+                    OvenHeatActive.LedColor = Colors.Red;
+                }
+
+                // Check if the Oven pump is active
+                if (gammaCOMMS.data["OVEN:HTP?"] == 1)
+                {
+                    isOvenPumpOn = true;
+                    OvenPumpButton.Content = "ON";
+                    OvenPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    OvenPumpActive.LedColor = Colors.Green;
+                }
+                else if (gammaCOMMS.data["OVEN:HTP?"] == 0)
+                {
+                    isOvenPumpOn = false;
+                    OvenPumpButton.Content = "OFF";
+                    OvenPumpButton.Background = (Brush)this.Resources["GreyBackground"];
+                    OvenPumpActive.LedColor = Colors.Red;
                 }
 
                 // Check if the Oven Temperature is correctly set
@@ -745,19 +867,19 @@ namespace HyperGamma
                     applyOvenTempButton.Style = redButtonStyle;
                 }
 
-                // Check if the Water pump is active
-                if ((gammaCOMMS.data["WTCOOL:WTP1?"] == 1) && (gammaCOMMS.data["WTCOOL:WTP2?"] == 1))
+                // Check if the Water Fan is active
+                if ((gammaCOMMS.data["WTCOOL:FAN1?"] == 1) && (gammaCOMMS.data["WTCOOL:FAN2?"] == 1))
                 {
-                    isWaterPumpOn = true;
-                    waterPumpButton.Content = "ON";
-                    waterPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
+                    isWaterFanOn = true;
+                    WaterFanButton.Content = "ON";
+                    WaterFanButton.Background = (Brush)this.Resources["myDarkBlue"];
                     OvenCoolingActive.LedColor = Colors.Green;
                 }
-                else if ((gammaCOMMS.data["WTCOOL:WTP1?"] == 0) && (gammaCOMMS.data["WTCOOL:WTP2?"] == 0))
+                else if ((gammaCOMMS.data["WTCOOL:FAN1?"] == 0) && (gammaCOMMS.data["WTCOOL:FAN2?"] == 0))
                 {
-                    isWaterPumpOn = false;
-                    waterPumpButton.Content = "OFF";
-                    waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
+                    isWaterFanOn = false;
+                    WaterFanButton.Content = "OFF";
+                    WaterFanButton.Background = (Brush)this.Resources["GreyBackground"];
                     OvenCoolingActive.LedColor = Colors.Red;
                 }
 
@@ -811,6 +933,13 @@ namespace HyperGamma
                 {
                     interlockStatus.IsOn = false;
                 }
+
+                // Check TTL IN for laser
+                if (gammaCOMMS.data["TTL:IN1?"] == 1 && enable_TTL1_IN.IsChecked == true)
+                {
+                    await Task.Delay(int.Parse(preDelayTTL1_IN.Text));
+                    LaserButton_Click(null, null);
+                }
             }
             else
             {
@@ -845,7 +974,7 @@ namespace HyperGamma
                         }
                         else if (i == 1)
                         {
-                            values.Add(new ObservablePoint(graphTimer, laserSlider.Value));
+                            values.Add(new ObservablePoint(graphTimer, currentLaserCurrentSetPoint));
                         }
                         else if (i == 2)
                         {
@@ -964,7 +1093,11 @@ namespace HyperGamma
                         }
                         else if (i == 2)
                         {
-                            values.Add(new ObservablePoint(graphTimer, isHeatOn ? 1 : 0));
+                            values.Add(new ObservablePoint(graphTimer, isOvenHeatOn ? 1 : 0));
+                        }
+                        else if (i == 3)
+                        {
+                            values.Add(new ObservablePoint(graphTimer, isOvenPumpOn ? 1 : 0));
                         }
                     }
                 }
@@ -996,7 +1129,7 @@ namespace HyperGamma
                         }
                         else if (i == 2)
                         {
-                            values.Add(new ObservablePoint(graphTimer, isWaterPumpOn ? 1 : 0));
+                            values.Add(new ObservablePoint(graphTimer, isWaterFanOn ? 1 : 0));
                         }
                     }
                 }
@@ -1306,6 +1439,14 @@ namespace HyperGamma
                         }
                     }
                 }
+                else
+                {
+                    MessageBox.Show(
+                        "LDX36000 is not connected.",
+                        "Device not connected",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
             }
         }
         private void ApplyLaserLimit(object sender, RoutedEventArgs e)
@@ -1326,7 +1467,15 @@ namespace HyperGamma
                         newLaserLimitSetPoint = (float)Math.Round(float.Parse(safetyLimitTextBox.Text), 2);
                         if (ldx36000.Connected)
                         {
-                            ldx36000.QueueCommand("LAS:LIM:I " + SafetyLimit.ToString("F2"));
+                            ldx36000.QueueCommand($"LAS:LIM:I {newLaserLimitSetPoint}");
+                        }
+                        else
+                        {
+                            MessageBox.Show(
+                                "LDX36000 is not connected.",
+                                "Device not connected",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Warning);
                         }
                     }
                 }
@@ -1351,7 +1500,15 @@ namespace HyperGamma
                 newLaserCurrentSetPoint = (float)Math.Round(float.Parse(laserCurrentTextBox.Text), 2);
                 if (ldx36000.Connected)
                 {
-                    ldx36000.QueueCommand("LAS:LDI " + laserCurrentTextBox.Text);
+                    ldx36000.QueueCommand($"LAS:LDI {newLaserCurrentSetPoint}");
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "LDX36000 is not connected.",
+                        "Device not connected",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
                 }
             }
         }
@@ -1399,11 +1556,11 @@ namespace HyperGamma
                 }
             }
         }
-        private void HeatButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the heat
+        private void OvenHeatButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the heat
         {
             if (gammaCOMMS.Connected)
             {
-                if (!isHeatOn)
+                if (!isOvenHeatOn)
                 {
                     gammaCOMMS.AddCmd("OVEN:HT 1;");
                 }
@@ -1420,35 +1577,40 @@ namespace HyperGamma
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
-            //else
-            //{
-            //    isHeatOn = !isHeatOn;
-
-            //    if (isHeatOn)
-            //    {
-            //        heatButton.Content = "ON";
-            //        heatButton.Background = (Brush)this.Resources["myDarkBlue"];
-            //        OvenActive.LedColor = Colors.Green;
-            //    }
-            //    else
-            //    {
-            //        heatButton.Content = "OFF";
-            //        heatButton.Background = (Brush)this.Resources["GreyBackground"];
-            //        OvenActive.LedColor = Colors.Red;
-            //    }
-            //}
         }
-        private void WaterPumpButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the water pump
+        private void OvenPumpButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the pump
         {
             if (gammaCOMMS.Connected)
             {
-                if (!isWaterPumpOn)
+                if (!isOvenPumpOn)
                 {
-                    gammaCOMMS.AddCmd("WTCOOL:WTP1 1;WTCOOL:WTP2 1;");
+                    gammaCOMMS.AddCmd("OVEN:HTP 1;");
                 }
                 else
                 {
-                    gammaCOMMS.AddCmd("WTCOOL:WTP1 0;WTCOOL:WTP2 0;");
+                    gammaCOMMS.AddCmd("OVEN:HTP 0;");
+                }
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Arduino is not connected.",
+                    "Device not connected",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+        private void WaterFanButton_Click(object sender, RoutedEventArgs e) // Activate/Deactivate the water pump
+        {
+            if (gammaCOMMS.Connected)
+            {
+                if (!isWaterFanOn)
+                {
+                    gammaCOMMS.AddCmd("WTCOOL:FAN1 1;WTCOOL:FAN2 1;");
+                }
+                else
+                {
+                    gammaCOMMS.AddCmd("WTCOOL:FAN1 0;WTCOOL:FAN2 0;");
                 }
             }
             else
@@ -1461,21 +1623,61 @@ namespace HyperGamma
             }
             //else
             //{
-            //    isWaterPumpOn = !isWaterPumpOn;
+            //    isWaterFanOn = !isWaterFanOn;
 
-            //    if (isWaterPumpOn)
+            //    if (isWaterFanOn)
             //    {
-            //        waterPumpButton.Content = "ON";
-            //        waterPumpButton.Background = (Brush)this.Resources["myDarkBlue"];
+            //        WaterFanButton.Content = "ON";
+            //        WaterFanButton.Background = (Brush)this.Resources["myDarkBlue"];
             //        OvenCoolingActive.LedColor = Colors.Green;
             //    }
             //    else
             //    {
-            //        waterPumpButton.Content = "OFF";
-            //        waterPumpButton.Background = (Brush)this.Resources["GreyBackground"];
+            //        WaterFanButton.Content = "OFF";
+            //        WaterFanButton.Background = (Brush)this.Resources["GreyBackground"];
             //        OvenCoolingActive.LedColor = Colors.Red;
             //    }
             //}
+        }
+        private void ApplyTTL1_OUT_Click(object sender, RoutedEventArgs e)
+        {
+            if (gammaCOMMS.Connected)
+            {
+                gammaCOMMS.AddCmd($"TTL:OUT1:DELAY {preDelayTTL1_OUT.Text};" +
+                                    $"TTL:OUT1:ON {pulseON_TTL1_OUT.Text};" +
+                                    $"TTL:OUT1:OFF {pulseOFF_TTL1_OUT.Text};" +
+                                    $"TTL:OUT1:NUM {numPulseTTL1_OUT.Text};" +
+                                    $"TTL:OUT1:CPULSE {(continuousPulse_TTL1_OUT.IsChecked == true ? "1" : "0")};" +
+                                    $"TTL:OUT1:CON {(continuousON_TTL1_OUT.IsChecked == true ? "1" : "0")};" +
+                                    $"TTL:OUT1:ENABLE {(enable_TTL1_OUT.IsChecked == true ? "1" : "0")};");
+            }
+        }
+        private void ApplyTTL2_OUT_Click(object sender, RoutedEventArgs e)
+        {
+            if (gammaCOMMS.Connected)
+            {
+                gammaCOMMS.AddCmd($"TTL:OUT2:DELAY {preDelayTTL2_OUT.Text};" +
+                                    $"TTL:OUT2:ON {pulseON_TTL2_OUT.Text};" +
+                                    $"TTL:OUT2:OFF {pulseOFF_TTL2_OUT.Text};" +
+                                    $"TTL:OUT2:NUM {numPulseTTL2_OUT.Text};" +
+                                    $"TTL:OUT2:CPULSE {(continuousPulse_TTL2_OUT.IsChecked == true ? "1" : "0")};" +
+                                    $"TTL:OUT2:CON {(continuousON_TTL2_OUT.IsChecked == true ? "1" : "0")};" +
+                                    $"TTL:OUT2:ENABLE {(enable_TTL2_OUT.IsChecked == true ? "1" : "0")};");
+            }
+        }
+        private void ApplyTTL1_IN_Click(object sender, RoutedEventArgs e)
+        {
+            if (gammaCOMMS.Connected)
+            {
+                gammaCOMMS.AddCmd($"TTL:IN1:DELAY {preDelayTTL1_IN.Text};");
+            }
+        }
+        private void ApplyTTL2_IN_Click(object sender, RoutedEventArgs e)
+        {
+            if (gammaCOMMS.Connected)
+            {
+                gammaCOMMS.AddCmd($"TTL:IN2:DELAY {preDelayTTL1_IN.Text};");
+            }
         }
         private void Laser_Slider_Value_Changed(object sender, RoutedPropertyChangedEventArgs<double> e) // Control if the slider exceed the safe limit
         {

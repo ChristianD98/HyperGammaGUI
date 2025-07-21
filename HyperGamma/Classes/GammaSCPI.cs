@@ -47,8 +47,6 @@ namespace HyperGamma.Classes
                 "WTCOOL:PELT?;" +
                 "WTCOOL:FAN1?;" +
                 "WTCOOL:FAN2?;" +
-                "WTCOOL:WTP1?;" +
-                "WTCOOL:WTP2?;" +
                 "MGNT:HT?;" +
                 "MGNT:TC1?;" +
                 "MGNT:TC2?;" +
@@ -67,7 +65,7 @@ namespace HyperGamma.Classes
 
         public Dictionary<string, float> data = new Dictionary<string, float>();
         private string _tempCommand = null;
-        private const int ExpectedKeyCount = 41;
+        private const int ExpectedKeyCount = 39;
 
 
         public void Init(string portName, int baudRate = 115200)

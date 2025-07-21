@@ -8,7 +8,7 @@
         Loaded="Window_Loaded"
         mc:Ignorable="d"
         WindowState="Maximized"
-        Title="HyperGamma" Height="1000" MinHeight="620" Width="1500" MinWidth="750" Background="{DynamicResource DarkBackground}">
+        Title="HyperGamma" Height="900" MinHeight="620" Width="1500" MinWidth="750" Background="{DynamicResource DarkBackground}">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -438,28 +438,28 @@
                                 </Grid.ColumnDefinitions>
 
                                 <TextBlock Text="TC1" Grid.Column="0"/>
-                                <TextBox Width="80" Grid.Column="1" Tag="TC1" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="1" Tag="TC1" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                                 <TextBlock Text="TC2" Grid.Column="2"/>
-                                <TextBox Width="80" Grid.Column="3" Tag="TC2" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="3" Tag="TC2" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                                 <TextBlock Text="TC3" Grid.Column="4"/>
-                                <TextBox Width="80" Grid.Column="5" Tag="TC3" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="5" Tag="TC3" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                                 <TextBlock Text="TC4" Grid.Column="6"/>
-                                <TextBox Width="80" Grid.Column="7" Tag="TC4" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="7" Tag="TC4" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                                 <TextBlock Text="TC5" Grid.Column="8"/>
-                                <TextBox Width="80" Grid.Column="9" Tag="TC5" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="9" Tag="TC5" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                                 <TextBlock Text="TC6" Grid.Column="10"/>
-                                <TextBox Width="80" Grid.Column="11" Tag="TC6" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="11" Tag="TC6" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                                 <TextBlock Text="TC7" Grid.Column="12"/>
-                                <TextBox Width="80" Grid.Column="13" Tag="TC7" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="13" Tag="TC7" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                                 <TextBlock Text="TC8" Grid.Column="14"/>
-                                <TextBox Width="80" Grid.Column="15" Tag="TC8" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
+                                <TextBox Width="120" Grid.Column="15" Tag="TC8" TextWrapping="NoWrap" KeyDown="TC_KeyDown"/>
 
                             </Grid>
 
@@ -591,8 +591,8 @@
                                     <!-- Oven Settings/Readbacks Section -->
                                     <Grid Grid.Column="0">
                                         <Grid.RowDefinitions>
-                                            <RowDefinition Height="170"/>
-                                            <RowDefinition Height="120"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
@@ -609,7 +609,7 @@
 
                                             <Grid Grid.Row="1" Margin="0,0,0,15" VerticalAlignment="Center">
                                                 <Grid.RowDefinitions>
-                                                    <RowDefinition Height="70"/>
+                                                    <RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="35"/>
                                                 </Grid.RowDefinitions>
                                                 <Grid Grid.Row="0">
@@ -621,16 +621,18 @@
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition Height="35"/>
                                                         <RowDefinition Height="35"/>
+                                                        <RowDefinition Height="35"/>
                                                     </Grid.RowDefinitions>
 
 
                                                     <!-- Activation HEAT OVEN -->
+                                                    <!-- Heat button -->
                                                     <TextBlock Text="Heat" 
-                                                                HorizontalAlignment="Right"
-                                                                Margin="0,0,10,0"
-                                                                Grid.Column="0" 
-                                                                Grid.Row="0"/>
-                                                    <Button x:Name="heatButton"
+                                                               HorizontalAlignment="Right"
+                                                               Margin="0,0,10,0"
+                                                               Grid.Column="0" 
+                                                               Grid.Row="0"/>
+                                                    <Button x:Name="OvenHeatButton"
                                                             Content="OFF"
                                                             Height="30"
                                                             Width="90"
@@ -638,21 +640,37 @@
                                                             Margin="10,0,0,0"
                                                             Grid.Column="1"
                                                             Grid.Row="0"
-                                                            Click="HeatButton_Click"/>
+                                                            Click="OvenHeatButton_Click"/>
+                                                    
+                                                    <!-- Pump button -->
+                                                    <TextBlock Text="Pump" 
+                                                               HorizontalAlignment="Right"
+                                                               Margin="0,0,10,0"
+                                                               Grid.Column="0" 
+                                                               Grid.Row="1"/>
+                                                    <Button x:Name="OvenPumpButton"
+                                                            Content="OFF"
+                                                            Height="30"
+                                                            Width="90"
+                                                            HorizontalAlignment="Left"
+                                                            Margin="10,0,0,0"
+                                                            Grid.Column="1"
+                                                            Grid.Row="1"
+                                                            Click="OvenPumpButton_Click"/>
 
                                                     <!-- Set oven temperature -->
                                                     <TextBlock Text="Set Temperature" 
                                                                HorizontalAlignment="Right"
                                                                Margin="0,0,10,0"
                                                                Grid.Column="0" 
-                                                               Grid.Row="1"/>
+                                                               Grid.Row="2"/>
 
                                                     <StackPanel Orientation="Horizontal" 
                                                                 Width="90"
                                                                 HorizontalAlignment="Left" 
                                                                 Margin="10,0,0,0" 
                                                                 Grid.Column="1" 
-                                                                Grid.Row="1">
+                                                                Grid.Row="2">
                                                         <TextBox x:Name="ovenTempTextBox" 
                                                                  Text="{Binding ElementName=ovenSlider, Path=Value, StringFormat='{}{0:F1}'}"
                                                                  FontSize="16"
@@ -664,7 +682,7 @@
                                                         <TextBlock Text="°C" FontSize ="16" Padding="5"/>
                                                     </StackPanel>
 
-                                                    <Button x:Name="applyOvenTempButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyOvenTemp" Grid.Row="1" Grid.Column="2"/>
+                                                    <Button x:Name="applyOvenTempButton" Style="{StaticResource StopButtonStyle}" Width="20" Height="20" HorizontalAlignment="Left" Click="ApplyOvenTemp" Grid.Row="2" Grid.Column="2"/>
 
                                                 </Grid>
 
@@ -771,13 +789,13 @@
                                                     </Grid.RowDefinitions>
 
 
-                                                    <!-- Activation PUMP WATER COOLING -->
-                                                    <TextBlock Text="Pump" 
+                                                    <!-- Activation FAN WATER COOLING -->
+                                                    <TextBlock Text="Fan" 
                                                                 HorizontalAlignment="Right"
                                                                 Margin="0,0,10,0"
                                                                 Grid.Column="0" 
                                                                 Grid.Row="0"/>
-                                                    <Button x:Name="waterPumpButton"
+                                                    <Button x:Name="WaterFanButton"
                                                             Content="OFF"
                                                             Height="30"
                                                             Width="90"
@@ -785,7 +803,7 @@
                                                             Margin="10,0,0,0"
                                                             Grid.Column="1"
                                                             Grid.Row="0"
-                                                            Click="WaterPumpButton_Click"/>
+                                                            Click="WaterFanButton_Click"/>
 
                                                     <!-- Set water temperature -->
                                                     <TextBlock Text="Set Temperature" 
@@ -1301,6 +1319,7 @@
                                     <ColumnDefinition Width="150"/>
                                     <ColumnDefinition Width="150"/>
                                     <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="100"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
@@ -1315,19 +1334,23 @@
                                 <TextBlock Text="TTL 1" FontWeight="Bold"  Grid.Row="1" Grid.Column="1"/>
                                 <TextBlock Text="TTL 2" FontWeight="Bold"  Grid.Row="2" Grid.Column="1"/>
 
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="2"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="2"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="7"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="7"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="8"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="8"/>
+                                <CheckBox x:Name="enable_TTL1_OUT" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="2"/>
+                                <CheckBox x:Name="enable_TTL2_OUT" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="2"/>
+                                <CheckBox x:Name="continuousPulse_TTL1_OUT" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="7"/>
+                                <CheckBox x:Name="continuousPulse_TTL2_OUT" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="7"/>
+                                <CheckBox x:Name="continuousON_TTL1_OUT" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="8"/>
+                                <CheckBox x:Name="continuousON_TTL2_OUT" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="8"/>
+
+                                <Button x:Name="ApplyTTL1_OUT" Content="Apply" Height="30" Width="90" Click="ApplyTTL1_OUT_Click" Grid.Row="1" Grid.Column="9"/>
+                                <Button x:Name="ApplyTTL2_OUT" Content="Apply" Height="30" Width="90" Click="ApplyTTL2_OUT_Click" Grid.Row="2" Grid.Column="9"/>
+
 
                                 <Grid Width="120" Margin="10,0,0,0" Grid.Row="1" Grid.Column="3">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="preDelayTTL1_OUT" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
@@ -1336,7 +1359,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="pulseON_TTL1_OUT" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
@@ -1345,17 +1368,12 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="pulseOFF_TTL1_OUT" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
-                                <Grid Width="120" Margin="10,0,0,0" Grid.Row="1" Grid.Column="6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="IntNumberValidationTextBox" TextWrapping="NoWrap"/>
-                                    <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
+                                <Grid Width="120" Margin="10,0,10,0" Grid.Row="1" Grid.Column="6">
+                                    <TextBox x:Name="numPulseTTL1_OUT" Grid.Column="0" PreviewTextInput="IntNumberValidationTextBox" TextWrapping="NoWrap"/>
                                 </Grid>
 
                                 <Grid Width="120" Margin="10,0,0,0"  Grid.Row="2" Grid.Column="3">
@@ -1363,7 +1381,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="preDelayTTL2_OUT" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
@@ -1372,7 +1390,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="pulseON_TTL2_OUT" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
@@ -1381,17 +1399,12 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="pulseOFF_TTL2_OUT" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
-                                <Grid Width="120" Margin="10,0,0,0"  Grid.Row="2" Grid.Column="6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
-                                    <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
+                                <Grid Width="120" Margin="10,0,10,0"  Grid.Row="2" Grid.Column="6">
+                                    <TextBox x:Name="numPulseTTL2_OUT" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                 </Grid>
 
                             </Grid>
@@ -1416,16 +1429,15 @@
                                 <TextBlock Text="TTL 1" FontWeight="Bold"  Grid.Row="1" Grid.Column="1"/>
                                 <TextBlock Text="TTL 2" FontWeight="Bold"  Grid.Row="2" Grid.Column="1"/>
 
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="2"/>
-                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="2"/>
-
+                                <CheckBox x:Name="enable_TTL1_IN" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="2"/>
+                                <CheckBox x:Name="enable_TTL2_IN" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Grid.Column="2"/>
 
                                 <Grid Width="120" Margin="10,0,0,0"  Grid.Row="1" Grid.Column="3">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="preDelayTTL1_IN" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
 
@@ -1434,7 +1446,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox  Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
+                                    <TextBox x:Name="preDelayTTL2_IN" Grid.Column="0" PreviewTextInput="FloatNumberValidationTextBox" TextChanged="TextBox_DecimalManager" TextWrapping="NoWrap"/>
                                     <TextBlock Text="ms" Padding="5" Grid.Column="1"/>
                                 </Grid>
                             </Grid>
@@ -1536,7 +1548,6 @@
                 <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="0,2,2,2"/>
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -1651,7 +1662,7 @@
 
                         <!-- Laser Current Get and Set -->
                         <TextBlock  Text="Set" FontSize="14" Grid.Column="1" Grid.Row="0"/>
-                        <TextBlock  Text="{Binding ElementName=laserSlider, Path=Value, StringFormat='F1'}" FontSize="14" Grid.Column="1" Grid.Row="1"/>
+                        <TextBlock  Text="{Binding currentLaserCurrentSetPoint, StringFormat='F1'}" FontSize="14" Grid.Column="1" Grid.Row="1"/>
                         <TextBlock  Text="Read" FontSize="14"  Grid.Column="2" Grid.Row="0"/>
                         <TextBlock  Text="{Binding ElementName=IReadLaser, Path=Text}" FontSize="14" Grid.Column="2" Grid.Row="1"/>
 
@@ -1660,11 +1671,11 @@
                         <TextBlock  Text="{Binding ElementName=TReadLaser, Path=Text}" FontSize="14" Grid.Column="2" Grid.Row="2"/>
 
                         <!-- Oven Temp Get and Set -->
-                        <TextBlock  Text="{Binding ElementName=ovenSlider, Path=Value, StringFormat='F1'}" FontSize="14" Grid.Column="1" Grid.Row="3"/>
+                        <TextBlock  Text="{Binding currentOvenTempSetPoint, StringFormat=F1}" FontSize="14" Grid.Column="1" Grid.Row="3"/>
                         <TextBlock  Text="{Binding ElementName=TReadOven, Path=Text}" FontSize="14" Grid.Column="2" Grid.Row="3"/>
 
                         <!-- Water Temp Get and Set -->
-                        <TextBlock  Text="{Binding ElementName=waterSlider, Path=Value, StringFormat='F1'}" FontSize="14" Grid.Column="1" Grid.Row="4"/>
+                        <TextBlock  Text="{Binding currentWaterTempSetPoint, StringFormat=F1}" FontSize="14" Grid.Column="1" Grid.Row="4"/>
                         <TextBlock  Text="{Binding ElementName=TReadWater, Path=Text}" FontSize="14" Grid.Column="2" Grid.Row="4"/>
 
                         <!-- Pixel Temp Get and Set -->
@@ -1672,11 +1683,11 @@
                         <TextBlock  Text="{Binding ElementName=TReadPixel, Path=Text}" FontSize="14" Grid.Column="2" Grid.Row="5"/>
 
                         <!-- Magnet 1 Temp Get and Set -->
-                        <TextBlock  Text="{Binding ElementName=polesSlider, Path=Value, StringFormat='F1'}" FontSize="14" Grid.Column="1" Grid.Row="6"/>
+                        <TextBlock  Text="{Binding currentPolesTempSetPoint, StringFormat=F1}" FontSize="14" Grid.Column="1" Grid.Row="6"/>
                         <TextBlock  Text="{Binding ElementName=TReadPole1, Path=Text}" FontSize="14" Grid.Column="2" Grid.Row="6"/>
 
                         <!-- Magnet 2 Temp Get and Set -->
-                        <TextBlock  Text="{Binding ElementName=polesSlider, Path=Value, StringFormat='F1'}" FontSize="14" Grid.Column="1" Grid.Row="7"/>
+                        <TextBlock  Text="{Binding currentShimTempSetPoint, StringFormat=F1}" FontSize="14" Grid.Column="1" Grid.Row="7"/>
                         <TextBlock  Text="{Binding ElementName=TReadPole2, Path=Text}" FontSize="14" Grid.Column="2" Grid.Row="7"/>
 
                     </Grid>
@@ -1694,6 +1705,7 @@
                         
                         <Grid Grid.Row="1">
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="25"/>
                                 <RowDefinition Height="25"/>
                                 <RowDefinition Height="25"/>
                                 <RowDefinition Height="25"/>
@@ -1726,11 +1738,15 @@
 
                             <!-- Oven Heat Active -->
                             <TextBlock Text="Oven Heat" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="2" Grid.Column="0"/>
-                            <local:LedControl x:Name="OvenActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="2" Grid.Column="1"/>
+                            <local:LedControl x:Name="OvenHeatActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="2" Grid.Column="1"/>
 
+                            <!-- Oven Pump Active -->
+                            <TextBlock Text="Oven Pump" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="3" Grid.Column="0"/>
+                            <local:LedControl x:Name="OvenPumpActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="3" Grid.Column="1"/>
+                            
                             <!-- Water Pump Active -->
-                            <TextBlock Text="Oven Cooling" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="3" Grid.Column="0"/>
-                            <local:LedControl x:Name="OvenCoolingActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="3" Grid.Column="1"/>
+                            <TextBlock Text="Oven Cooling" FontSize="12" HorizontalAlignment="Left" Margin="10,0,0,0" Grid.Row="4" Grid.Column="0"/>
+                            <local:LedControl x:Name="OvenCoolingActive" LedColor="Red" Height="25" Width="25" IsOn="True" Grid.Row="4" Grid.Column="1"/>
                         </Grid>
                     </Grid>
 
@@ -1740,7 +1756,7 @@
                             <RowDefinition Height="25"/>
                             <RowDefinition Height="80"/>
                         </Grid.RowDefinitions>
-
+   
                         <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="0"/>
                         <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="1"/>
                         <TextBlock Text="Arduino" FontSize="14" Grid.Column="0"/>
@@ -1750,9 +1766,9 @@
                                 <RowDefinition Height="45"/>
                                 <RowDefinition Height="35"/>
                             </Grid.RowDefinitions>
-
+                            
                             <Button x:Name="connection" FontWeight="Bold" Height="35" Width="120" Content="Connection" Click="ConnectionButton" Grid.Row="0"/>
-
+                        
                             <Grid Grid.Row="1" HorizontalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -1771,8 +1787,8 @@
                             </Grid>
                         </Grid>
                     </Grid>
-
-                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="4"/>
+                    
+                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="3"/>
                 </Grid>
             </Grid>
         </Grid>

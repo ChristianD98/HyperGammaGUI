@@ -20,7 +20,7 @@ namespace HyperGamma
             var main = new MainWindow();
             main.Show();
 
-            
+
         }
     }
 }

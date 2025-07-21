@@ -58,7 +58,7 @@ namespace HyperGamma
 
         private Dictionary<int, bool> channelStates = new Dictionary<int, bool>();
 
-        
+
 
         // Colors
         private System.Windows.Media.Color blue;
@@ -181,7 +181,7 @@ namespace HyperGamma
             {
                 acquisitionElapsed = acquisitionElapsed.Add(TimeSpan.FromSeconds(1));
                 timerTextBlock.Text = acquisitionElapsed.ToString(@"hh\:mm\:ss");
-                
+
                 lastTimerUpdate = DateTime.Now;
             }
         }
@@ -798,10 +798,10 @@ namespace HyperGamma
                             gHisto[i][charge]++;
                         }
                     }
-                    
+
                     Dispatcher.Invoke(() =>
                     {
-                        double[] doubleArray = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray(); 
+                        double[] doubleArray = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
 
                         var plotControl = new WpfPlot
                         {
@@ -834,7 +834,7 @@ namespace HyperGamma
                         plt.Grid.YAxisStyle.MajorLineStyle.IsVisible = false;
                         plt.Grid.YAxisStyle.MinorLineStyle.IsVisible = false;
                         // =====================
-                        
+
                         plt.Title($"Channel {i}");
                         PlotStack.Children.Add(plotControl);
                         SortPlotsByTitle();

@@ -17,7 +17,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
-    
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -31,7 +31,7 @@
             </Grid.ColumnDefinitions>
 
             <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Column="1"/>
-            
+
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="45"/>
@@ -39,7 +39,7 @@
                     <RowDefinition Height="45"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                
+
 
                 <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
                 <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
@@ -220,17 +220,17 @@
 
                     </ComboBox>
                 </Grid>
-                
+
             </Grid>
-            
-           
+
+
 
             <Grid Grid.Column="1">
 
-             
+
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="PlotStack" Orientation="Vertical"/>
+                    <StackPanel x:Name="PlotStack" Orientation="Vertical"/>
                 </ScrollViewer>
             </Grid>
 
