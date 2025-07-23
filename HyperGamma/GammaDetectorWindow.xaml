@@ -26,7 +26,7 @@
 
         <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="200"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
@@ -34,40 +34,87 @@
 
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/>
                     <RowDefinition Height="45"/>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="180"/>
+                    <RowDefinition Height="40"/>
                     <RowDefinition Height="45"/>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="60"/>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="45"/>
+                    <RowDefinition Height="40"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
 
                 <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
                 <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
-                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
-
+                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
+                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="3"/>
+                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="4"/>
+                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="5"/>
+                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="6"/>
+                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="7"/>
+                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="8"/>
+                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="9"/>
+                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="10"/>
+                
                 <TextBlock Text="Channels" FontSize="20" FontWeight="Bold" Grid.Row="0"/>
 
-                <Grid Grid.Row="1" Margin="0,10,0,10">
+                <Button x:Name="selectChannels" Content="Select" Width="90" Height="30" Grid.Row="1" Click="OpenChannelSelectionWindow"/>
+
+                <Grid Grid.Row="2" Margin="0,10,0,10">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="ChannelButtonPanel" />
                     </ScrollViewer>
                 </Grid>
 
-                <TextBlock Text="Symmetry" FontSize="20" FontWeight="Bold" Grid.Row="2"/>
+                <TextBlock Text="Calibration" FontSize="20" FontWeight="Bold" Grid.Row="3"/>
 
-                <Grid Grid.Row="3" Margin="0,10,0,10">
+                <Button x:Name="calibrationButton" Content="Calibrate" Width="90" Height="30" Grid.Row="4" Click="OpenCalibrationWindow"/>
+
+                <TextBlock Text="Gating" FontSize="20" FontWeight="Bold" Grid.Row="5"/>
+
+                <Grid Grid.Row="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="25"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="min" Margin="0,0,0,-5" Grid.Row="0" Grid.Column="0"/>
+                    <TextBlock Text="max" Margin="0,0,0,-5" Grid.Row="0" Grid.Column="1"/>
+
+                    <TextBox x:Name="minGating" Width="60" Grid.Row="1" Grid.Column="0"/>
+                    <TextBox x:Name="maxGating" Width="60" Grid.Row="1" Grid.Column="1"/>
+                </Grid>
+
+
+                <TextBlock Text="Temporal Binning" FontSize="20" FontWeight="Bold" Grid.Row="7"/>
+
+                <TextBox x:Name="temporalBinning" Width="90" Grid.Row="8"/>
+                <TextBlock Text="(s)" Margin="120,0,0,5" Grid.Row="8"/>
+
+                <TextBlock Text="Symmetry" FontSize="20" FontWeight="Bold" Grid.Row="9"/>
+
+                <Grid Grid.Row="10" Margin="0,10,0,10">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="35"/>
                         <RowDefinition Height="35"/>
                     </Grid.RowDefinitions>
 
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="35"/>
+                        <ColumnDefinition Width="105"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="CH" Grid.Row="0" Grid.Column="0"/>
-                    <TextBlock Text="CH" Grid.Row="1" Grid.Column="0"/>
+                    <TextBlock Text="Longitudinal" Grid.Row="0" Grid.Column="0"/>
+                    <TextBlock Text="Transverse" Grid.Row="1" Grid.Column="0"/>
 
                     <ComboBox SelectedIndex="0"
                               VerticalAlignment="Center"
@@ -109,40 +156,6 @@
                         <ComboBoxItem Content="CH29"/>
                         <ComboBoxItem Content="CH30"/>
                         <ComboBoxItem Content="CH31"/>
-                        <ComboBoxItem Content="CH32"/>
-                        <ComboBoxItem Content="CH33"/>
-                        <ComboBoxItem Content="CH34"/>
-                        <ComboBoxItem Content="CH35"/>
-                        <ComboBoxItem Content="CH36"/>
-                        <ComboBoxItem Content="CH37"/>
-                        <ComboBoxItem Content="CH38"/>
-                        <ComboBoxItem Content="CH39"/>
-                        <ComboBoxItem Content="CH40"/>
-                        <ComboBoxItem Content="CH41"/>
-                        <ComboBoxItem Content="CH42"/>
-                        <ComboBoxItem Content="CH43"/>
-                        <ComboBoxItem Content="CH44"/>
-                        <ComboBoxItem Content="CH45"/>
-                        <ComboBoxItem Content="CH46"/>
-                        <ComboBoxItem Content="CH47"/>
-                        <ComboBoxItem Content="CH48"/>
-                        <ComboBoxItem Content="CH49"/>
-                        <ComboBoxItem Content="CH50"/>
-                        <ComboBoxItem Content="CH51"/>
-                        <ComboBoxItem Content="CH52"/>
-                        <ComboBoxItem Content="CH53"/>
-                        <ComboBoxItem Content="CH54"/>
-                        <ComboBoxItem Content="CH55"/>
-                        <ComboBoxItem Content="CH56"/>
-                        <ComboBoxItem Content="CH57"/>
-                        <ComboBoxItem Content="CH58"/>
-                        <ComboBoxItem Content="CH59"/>
-                        <ComboBoxItem Content="CH60"/>
-                        <ComboBoxItem Content="CH61"/>
-                        <ComboBoxItem Content="CH62"/>
-                        <ComboBoxItem Content="CH63"/>
-
-                        <!-- Ajoute jusqu'à CH31 si nécessaire -->
                     </ComboBox>
 
                     <ComboBox SelectedIndex="0"
@@ -185,50 +198,12 @@
                         <ComboBoxItem Content="CH29"/>
                         <ComboBoxItem Content="CH30"/>
                         <ComboBoxItem Content="CH31"/>
-                        <ComboBoxItem Content="CH32"/>
-                        <ComboBoxItem Content="CH33"/>
-                        <ComboBoxItem Content="CH34"/>
-                        <ComboBoxItem Content="CH35"/>
-                        <ComboBoxItem Content="CH36"/>
-                        <ComboBoxItem Content="CH37"/>
-                        <ComboBoxItem Content="CH38"/>
-                        <ComboBoxItem Content="CH39"/>
-                        <ComboBoxItem Content="CH40"/>
-                        <ComboBoxItem Content="CH41"/>
-                        <ComboBoxItem Content="CH42"/>
-                        <ComboBoxItem Content="CH43"/>
-                        <ComboBoxItem Content="CH44"/>
-                        <ComboBoxItem Content="CH45"/>
-                        <ComboBoxItem Content="CH46"/>
-                        <ComboBoxItem Content="CH47"/>
-                        <ComboBoxItem Content="CH48"/>
-                        <ComboBoxItem Content="CH49"/>
-                        <ComboBoxItem Content="CH50"/>
-                        <ComboBoxItem Content="CH51"/>
-                        <ComboBoxItem Content="CH52"/>
-                        <ComboBoxItem Content="CH53"/>
-                        <ComboBoxItem Content="CH54"/>
-                        <ComboBoxItem Content="CH55"/>
-                        <ComboBoxItem Content="CH56"/>
-                        <ComboBoxItem Content="CH57"/>
-                        <ComboBoxItem Content="CH58"/>
-                        <ComboBoxItem Content="CH59"/>
-                        <ComboBoxItem Content="CH60"/>
-                        <ComboBoxItem Content="CH61"/>
-                        <ComboBoxItem Content="CH62"/>
-                        <ComboBoxItem Content="CH63"/>
-
                     </ComboBox>
                 </Grid>
 
             </Grid>
 
-
-
             <Grid Grid.Column="1">
-
-
-
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="PlotStack" Orientation="Vertical"/>
                 </ScrollViewer>

@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-C:\Users\christia.doimo\Documents\GitHub\hypergammagui2\HyperGamma\obj\Debug\
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\
 HyperGamma
 none
 false
 DEBUG;TRACE
-C:\Users\christia.doimo\Documents\GitHub\hypergammagui2\HyperGamma\App.xaml
-5-2042714260
-26-281282844
-18455931500
-35-1796042157
-GammaDetectorWindow.xaml;MainWindow.xaml;ledControl.xaml;Styles\DarkTheme.xaml;Styles\LightTheme.xaml;
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\App.xaml
+7-720615577
+26-389063800
+20-870555915
+40203554956
+CalibrationWindow.xaml;ChannelSelectionWindow.xaml;GammaDetectorWindow.xaml;MainWindow.xaml;ledControl.xaml;Styles\DarkTheme.xaml;Styles\LightTheme.xaml;
 
-False
+True
 

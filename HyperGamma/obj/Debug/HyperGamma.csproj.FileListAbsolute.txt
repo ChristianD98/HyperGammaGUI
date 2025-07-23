@@ -376,3 +376,11 @@ C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\bin\Debug\System.Va
 C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\GammaDetectorWindow.g.cs
 C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\HyperGamma_Content.g.cs
 C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\GammaDetectorWindow.baml
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\ChannelSelectionWindow.g.cs
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\ChannelSelectionWindow.baml
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\CalibrationWindow.g.cs
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\obj\Debug\CalibrationWindow.baml
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\bin\Debug\Microsoft.WindowsAPICodePack.dll
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\bin\Debug\Microsoft.WindowsAPICodePack.Shell.dll
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\bin\Debug\Microsoft.WindowsAPICodePack.xml
+C:\Users\Gamma_MRI\Documents\GitEdu\hypergammagui\HyperGamma\bin\Debug\Microsoft.WindowsAPICodePack.Shell.xml

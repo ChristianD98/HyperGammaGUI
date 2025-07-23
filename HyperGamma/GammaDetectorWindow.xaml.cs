@@ -35,6 +35,9 @@ using ScottPlot.Plottables;
 using ScottPlot.WPF;
 using System.Reflection.Emit;
 using System.Text.RegularExpressions;
+using Microsoft.WindowsAPICodePack.Dialogs;
+using HarfBuzzSharp;
+using System.Runtime.InteropServices.ComTypes;
 
 
 namespace HyperGamma
@@ -44,10 +47,16 @@ namespace HyperGamma
     /// </summary>
     public partial class GammaDetectorWindow : Window
     {
+        private MainWindow mainWindow;
+
         string home_directory = @"C:\Users\Gamma_MRI";
         string configFile = "C:\\Users\\Gamma_MRI\\CAENDPP-QDC_Demo\\config.txt";
         string plotdata_file = "C:\\Users\\Gamma_MRI\\CAENDPP-QDC_Demo\\PlotData.txt";
         string plotwave_file = "C:\\Users\\Gamma_MRI\\CAENDPP-QDC_Demo\\PlotWave.txt";
+        string dataDirectory = "";
+        BinaryWriter binaryFile;
+        bool binaryOpen;
+        bool headerWritten;
 
         private static uint EventID = 0;
 
@@ -57,6 +66,9 @@ namespace HyperGamma
         private List<ScottPlot.Plottables.BarPlot> barPlots;
 
         private Dictionary<int, bool> channelStates = new Dictionary<int, bool>();
+        private Dictionary<int, bool> selectedChannels = new Dictionary<int, bool>();
+        private Dictionary<uint, (double a, double b, double c)> calibrationData = new Dictionary<uint, (double, double, double)>();
+
 
 
 
@@ -75,12 +87,11 @@ namespace HyperGamma
         private Brush redFill;
         private Brush textColorBrush;
 
-        private TimeSpan acquisitionElapsed = TimeSpan.Zero;
-        private DateTime? lastTimerUpdate = null;
 
-        public GammaDetectorWindow()
+        public GammaDetectorWindow(MainWindow mainWindow)
         {
             InitializeComponent();
+            this.mainWindow = mainWindow;
             DataContext = this;
 
             // Explicitly initialize DPPParams if not using the constructor approach
@@ -113,25 +124,6 @@ namespace HyperGamma
             redFill.Freeze();
             textColorBrush = (Brush)this.Resources["TextColor"];
 
-            for (int ch = 0; ch < MAX_CHANNELS; ch++)
-            {
-                Button btn = new Button
-                {
-                    Name = $"GammaCH{ch}Button",
-                    Content = $"CH{ch}",
-                    Height = 30,
-                    Width = 90,
-                    Margin = new Thickness(2)
-                };
-                btn.Click += GammaCHButton_Click;
-
-                // Add to a StackPanel named `ChannelButtonPanel`
-                ChannelButtonPanel.Children.Add(btn);
-
-                // Also init state
-                channelStates[ch] = false;
-            }
-
             int ret;
             // Set Parameters (default values or read from config file)
             ret = SetupParameters(ref gParams, configFile);
@@ -148,7 +140,6 @@ namespace HyperGamma
                 running = 0;
             }
         }
-
         protected override void OnClosed(EventArgs e)
         {
             if (gHistPlotFile != null)
@@ -176,16 +167,7 @@ namespace HyperGamma
                 acqTimer.Stop();
             }
             PrintStatistics(REFRESH_RATE);
-
-            if (lastTimerUpdate == null || (DateTime.Now - lastTimerUpdate.Value).TotalSeconds >= 1)
-            {
-                acquisitionElapsed = acquisitionElapsed.Add(TimeSpan.FromSeconds(1));
-                timerTextBlock.Text = acquisitionElapsed.ToString(@"hh\:mm\:ss");
-
-                lastTimerUpdate = DateTime.Now;
-            }
         }
-
         public void updateTimerFromMain(string time)
         {
             timerTextBlock.Text = time;
@@ -205,7 +187,7 @@ namespace HyperGamma
             parameters.RecordLength = 200;
             parameters.PreTrigger = 100;
             parameters.ActiveChannel = 0;
-            parameters.SaveList = 0;
+            parameters.SaveBin = 1;
             parameters.SaveCSVFile = 0;
             parameters.NevAggr = 1;
             parameters.AcqMode = CAEN_DGTZ_DPP_AcqMode_t.CAEN_DGTZ_DPP_ACQ_MODE_List;
@@ -355,8 +337,8 @@ namespace HyperGamma
                             parameters.ChargeSensitivity = uint.Parse(tokens[1]);
                         else if (key == "NevAggr")
                             parameters.NevAggr = uint.Parse(tokens[1]);
-                        else if (key == "SaveList")
-                            parameters.SaveList = uint.Parse(tokens[1]);
+                        else if (key == "SaveBin")
+                            parameters.SaveBin = uint.Parse(tokens[1]);
                         else if (key == "ChannelTriggerMask")
                             parameters.ChannelTriggerMask = Convert.ToUInt64(tokens[1], 16);
                         else if (key == "PulsePolarity")
@@ -538,6 +520,8 @@ namespace HyperGamma
                 uint tmp;
                 CAENDigitizer.CAEN_DGTZ_FreeReadoutBuffer(out gAcqBuffer);
                 CAENDigitizer.CAEN_DGTZ_MallocReadoutBuffer(gHandle, out gAcqBuffer, out tmp);
+
+                
             }
 
             for (int i = 0; i < gEquippedChannels; i++)
@@ -781,6 +765,16 @@ namespace HyperGamma
             // Plot histogram
             if ((dpp_qdc.gCurrTime - dpp_qdc.gPrevHPlotTime) > 1000)
             {
+
+                if (gParams.SaveBin != 0 && binaryOpen)
+                {
+                    if (!headerWritten)
+                    {
+                        binaryFile.Write((ushort)0xCAE1); // Write header once
+                        headerWritten = true;
+                    }
+                }
+
                 PlotStack.Children.Clear();
                 foreach (uint i in gActiveChannels)
                 {
@@ -797,11 +791,47 @@ namespace HyperGamma
                         {
                             gHisto[i][charge]++;
                         }
+
+                        gCurrTimeTag[i] = evt.TimeTag;
+
+                        /* Check roll over of time tag */
+                        if (evt.TimeTag < gPrevTimeTag[i])
+                            gETT[i]++;
+
+                        gExtendedTimeTag[i] = ((ulong)gETT[i] << 32) + (ulong)evt.TimeTag;
+
+                        if (gParams.SaveBin != 0 && binaryOpen)
+                        {
+                            binaryFile.Write((ushort)0);                 // Placeholder or event type?
+                            binaryFile.Write((ushort)i);                 // Channel index
+                            binaryFile.Write((ulong)gExtendedTimeTag[i]); // Extended timestamp
+                            binaryFile.Write((ushort)evt.Charge); // Charge
+                            binaryFile.Write((uint)0);                   // Padding or reserved
+                        }
+
                     }
 
                     Dispatcher.Invoke(() =>
                     {
-                        double[] doubleArray = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
+                        double[] energyX;
+                        double[] countsY;
+
+                        bool isCalibrated = calibrationData.ContainsKey(i);
+
+                        if (isCalibrated)
+                        {
+                            var (a, b, c) = calibrationData[i];
+                            energyX = Enumerable.Range(0, dpp_qdc.HISTO_NBIN)
+                                                .Select(ch => a * ch * ch + b * ch + c)
+                                                .ToArray();
+                            countsY = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
+                        }
+                        else
+                        {
+                            // Pas de calibration => X = canal brut (0 à 8191)
+                            energyX = Enumerable.Range(0, dpp_qdc.HISTO_NBIN).Select(ch => (double)ch).ToArray();
+                            countsY = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
+                        }
 
                         var plotControl = new WpfPlot
                         {
@@ -811,7 +841,8 @@ namespace HyperGamma
                         var plt = plotControl.Plot;
                         plotControl.Name = "CH" + i.ToString();
 
-                        var barPlot = plt.Add.Bars(doubleArray);
+                        var barPlot = plt.Add.Bars(energyX, countsY);
+
 
                         foreach (var bar in barPlot.Bars)
                         {
@@ -835,7 +866,11 @@ namespace HyperGamma
                         plt.Grid.YAxisStyle.MinorLineStyle.IsVisible = false;
                         // =====================
 
-                        plt.Title($"Channel {i}");
+                        plt.XLabel(isCalibrated ? "Energy (keV)" : "ADC channels");
+                        plt.YLabel("Count");
+
+                        plt.Title(isCalibrated ? $"Channel {i} (Calibrated)" : $"Channel {i} (ADC counts)");
+
                         PlotStack.Children.Add(plotControl);
                         SortPlotsByTitle();
 
@@ -925,12 +960,50 @@ namespace HyperGamma
         }
         private void StartGammaButton_Click(object sender, RoutedEventArgs e) // Start the measurmenent
         {
+
+            headerWritten = false;
+            binaryOpen = false; 
             if (gAcqrun == 0)
             {
                 gCurrTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 CAEN_DGTZ_SWStartAcquisition(gHandle);
                 gAcqrun = 1;
                 acqTimer.Start();
+                mainWindow.GeneralClockTimer.Start();
+            }
+
+        
+
+            
+            var dialog = new CommonOpenFileDialog();
+            dialog.IsFolderPicker = true;
+            dialog.Title = "Select Data Directory";
+
+            if (dialog.ShowDialog() == CommonFileDialogResult.Ok)
+            {
+                string filename, fname;
+
+                dataDirectory = dialog.FileName;
+
+                // Build filename
+                string delimiter = "\\run";
+                string token = null;
+
+                int index = dataDirectory.IndexOf(delimiter, StringComparison.OrdinalIgnoreCase);
+                if (index >= 0)
+                    token = dataDirectory.Substring(index + delimiter.Length);
+
+                fname = token != null ? $"run{token}.BIN" : "test.BIN";
+                filename = System.IO.Path.Combine(dataDirectory, fname);
+
+                binaryFile = new BinaryWriter(File.Open(filename, FileMode.Create));
+
+                filenameTextBlock.Text = filename.ToString();
+
+
+                System.Diagnostics.Debug.WriteLine($"Opened binary file: {filename}");
+                binaryOpen = true;
+               
             }
         }
         private void StopGammaButton_Click(object sender, RoutedEventArgs e) // Stop the measurement
@@ -938,30 +1011,87 @@ namespace HyperGamma
             gAcqrun = 0;
             gStopped = 1;
             gRestart = 1;
-        }
-        private void GammaCHButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button btn)
+            if (binaryFile != null && binaryOpen)
             {
-                // Extract channel number from button name (e.g. "GammaCH3Button" => 3)
-                string name = btn.Name;
-                Match match = Regex.Match(name, @"GammaCH(\d+)Button");
-                if (match.Success && int.TryParse(match.Groups[1].Value, out int channel))
+                binaryFile.Close();
+                binaryFile = null;
+
+                filenameTextBlock.Text = "FILE NAME : ";
+
+                binaryOpen = false;
+            }
+
+
+        }
+        private void OpenChannelSelectionWindow(object sender, RoutedEventArgs e)
+        {
+            var selectionWindow = new ChannelSelectionWindow();
+            bool? result = selectionWindow.ShowDialog();
+            if (result == true)
+            {
+                selectedChannels = selectionWindow.ChannelStates;
+
+                gActiveChannels.Clear();
+
+                foreach (var kvp in selectedChannels)
                 {
-                    bool isOn = channelStates[channel];
-                    channelStates[channel] = !isOn;
-
-                    btn.Background = (Brush)this.Resources[isOn ? "GreyBackground" : "myDarkBlue"];
-
-                    if (!isOn)
+                    if (kvp.Value)
                     {
-                        if (!gActiveChannels.Contains((uint)channel))
-                            gActiveChannels.Add((uint)channel);
+                        gActiveChannels.Add((uint)kvp.Key);
                     }
-                    else
+                }
+
+                ChannelButtonPanel.Children.Clear();
+
+                foreach (var kvp in selectedChannels)
+                {
+                    int ch = kvp.Key;
+                    bool isSelected = kvp.Value;
+
+                    if (isSelected)
                     {
-                        gActiveChannels.Remove((uint)channel);
+                        Button btn = new Button
+                        {
+                            Content = $"CH{ch}",
+                            Height = 30,
+                            Width = 90,
+                            Margin = new Thickness(2),
+                            IsEnabled = false, // bouton désactivé
+                            Background = (Brush)this.Resources["myDarkBlue"],
+                            Foreground = Brushes.White
+                        };
+
+                        ChannelButtonPanel.Children.Add(btn);
                     }
+                }
+            }
+        }
+        private void OpenCalibrationWindow(object sender, RoutedEventArgs e)
+        {
+            var selectedChannelIds = selectedChannels
+                .Where(kvp => kvp.Value)
+                .Select(kvp => (uint)kvp.Key)
+                .ToList();
+
+            if (!selectedChannelIds.Any())
+            {
+                MessageBox.Show("No channels selected for calibration.");
+                return;
+            }
+
+            var calibrationWindow = new CalibrationWindow(selectedChannelIds);
+            bool? result = calibrationWindow.ShowDialog();
+
+            if (result == true)
+            {
+                calibrationData = calibrationWindow.CalibrationResults;
+
+                foreach (var entry in calibrationData)
+                {
+                    uint channel = entry.Key;
+                    double a = entry.Value.a;
+                    double b = entry.Value.b;
+                    double c = entry.Value.c;
                 }
             }
         }

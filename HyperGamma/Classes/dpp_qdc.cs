@@ -61,7 +61,7 @@ namespace HyperGamma.Classes
             public uint NevAggr;
             public uint PulsePol;
             public uint EnChargePed;
-            public uint SaveList;
+            public uint SaveBin;
             public uint SaveCSVFile;
             public uint DisTrigHist;
             public uint DisSelfTrigger;

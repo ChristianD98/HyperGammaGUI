@@ -30,6 +30,8 @@ using System.Management;
 using System.Text.RegularExpressions;
 using System.Net.Sockets;
 using System.ComponentModel;
+using System.Windows.Media.Animation;
+using static HyperGamma.Classes.dpp_qdc;
 
 namespace HyperGamma
 {
@@ -140,8 +142,9 @@ namespace HyperGamma
         protected void OnPropertyChanged(string name)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
+        public DispatcherTimer GeneralClockTimer;
         private DispatcherTimer GraphTimer;
-        private DispatcherTimer Timer;
+        private DispatcherTimer CommunicationTimer;
 
         private int graphTimer = 0;
         private int measurementTimer = 0;
@@ -213,6 +216,10 @@ namespace HyperGamma
             cameraManager.ImageUpdated += UpdateThermalImage;
             cameraManager.Connect();
 
+            // General Clock Timer Initialization
+            GeneralClockTimer = new DispatcherTimer();
+            GeneralClockTimer.Interval = TimeSpan.FromSeconds(1);
+            GeneralClockTimer.Tick += General_Clock_Timer;
 
             // Timer for Graph Initialization
             GraphTimer = new DispatcherTimer();
@@ -221,10 +228,10 @@ namespace HyperGamma
             GraphTimer.Start();
 
             // Timer for GUI Initialization
-            Timer = new DispatcherTimer();
-            Timer.Interval = TimeSpan.FromSeconds(0.1);
-            Timer.Tick += GUI_Timer;
-            Timer.Start();
+            CommunicationTimer = new DispatcherTimer();
+            CommunicationTimer.Interval = TimeSpan.FromSeconds(0.1);
+            CommunicationTimer.Tick += Communication_Timer;
+            CommunicationTimer.Start();
 
             UpdateSafetyLimitMarker();
 
@@ -567,7 +574,7 @@ namespace HyperGamma
             PolesGraph.DisableAnimations = notAnimate;
             ShimGradGraph.DisableAnimations = notAnimate;
 
-            gammaDetectorWindow = new GammaDetectorWindow(); // remplace par ta vraie classe
+            gammaDetectorWindow = new GammaDetectorWindow(this);
             gammaDetectorWindow.Show();
         }
         private void Window_Loaded(object sender, RoutedEventArgs e) // all we need to load when the window opens
@@ -685,9 +692,11 @@ namespace HyperGamma
                 ldx36000.QueueCommand("LAS:OUT 0");
                 ldx36000.Closedown();
             }
+            measurement = false;
             deviceWatcher?.Stop();
+            GeneralClockTimer?.Stop();
             GraphTimer?.Stop();
-            Timer?.Stop();
+            CommunicationTimer?.Stop();
             base.OnClosed(e);
 
         }
@@ -728,7 +737,18 @@ namespace HyperGamma
                 Title = showTitle ? "\nTime (s)" : null
             };
         }
-        private async void GUI_Timer(object sender, EventArgs e)
+        private void General_Clock_Timer(object sender, EventArgs e)
+        {
+            if ((measurement == false) && (gAcqrun == 0))
+            {
+                GeneralClockTimer.Stop();
+                return;
+            }
+            measurementTimer++;
+            timerTextBlock.Text = TimeSpan.FromSeconds(measurementTimer).ToString(@"hh\:mm\:ss");
+            gammaDetectorWindow.updateTimerFromMain(timerTextBlock.Text);
+        }
+        private async void Communication_Timer(object sender, EventArgs e)
         {
             if (isLaserCoolingOn)
             {
@@ -1236,10 +1256,6 @@ namespace HyperGamma
                     dataLogger.LogData("Temperature Shim Gradient 2 (°C)", gammaCOMMS.data["MGNT:TC4?"]);
                     dataLogger.SaveToFile();
                 }
-                
-                measurementTimer++;
-                timerTextBlock.Text = TimeSpan.FromSeconds(measurementTimer).ToString(@"hh\:mm\:ss");
-                gammaDetectorWindow.updateTimerFromMain(timerTextBlock.Text);
             }
         }
         private void UpdateThermalImage(byte[] image) // Display the thermal image
@@ -1331,7 +1347,7 @@ namespace HyperGamma
             dataLogger = new Logger();
 
             measurement = true;
-            measurementTimer = 0;
+            GeneralClockTimer.Start();
         }
         private void StopButton_Click(object sender, RoutedEventArgs e) // Stop the measurement
         {
