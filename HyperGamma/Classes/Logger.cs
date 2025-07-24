@@ -4,28 +4,57 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Windows;
+using Microsoft.Win32;
 
 namespace HyperGamma.Classes
 {
-    class Logger
+    public class Logger
     {
         private string filePath;
         private string separator;
         private Dictionary<string, List<double>> dataStorage;
         public string filename;
+        public string runFileName;
+        public string runDirectory;
+        public bool? isFolderChosen;
 
         public Logger()
         {
-            string projectRoot = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName;
-            string directory = Path.Combine(projectRoot, "Logs");
-            if (!Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
             string timestamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
-            filename = $"log_{timestamp}.csv";
-            filePath = Path.Combine(directory, filename);
+            runFileName = $"run_{timestamp}";
+
+            // Dossier "Results" toujours créé à la racine du projet
+            string projectRoot = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName;
+            string defaultResultsPath = Path.Combine(projectRoot, "Results");
+
+            if (!Directory.Exists(defaultResultsPath))
+                Directory.CreateDirectory(defaultResultsPath);
+
+            // Utilise SaveFileDialog pour permettre à l’utilisateur de choisir où enregistrer le fichier
+            SaveFileDialog saveDialog = new SaveFileDialog
+            {
+                Title = "Choose the save folder location",
+                InitialDirectory = defaultResultsPath,
+                FileName = $"run_{timestamp}",
+            };
+
+            isFolderChosen = saveDialog.ShowDialog();
+
+            if (isFolderChosen == true)
+            {
+                // Récupère le dossier parent choisi par l’utilisateur
+                string chosenFolder = Path.GetDirectoryName(saveDialog.FileName);
+                // Crée un sous-dossier run_xxx/parameters dans ce dossier
+                runDirectory = Path.Combine(chosenFolder, runFileName);
+                string parametersDirectory = Path.Combine(runDirectory, "parameters");
+
+                if (!Directory.Exists(parametersDirectory))
+                    Directory.CreateDirectory(parametersDirectory);
+
+                filename = Path.GetFileName(saveDialog.FileName); // Nom du fichier seulement
+                filePath = Path.Combine(parametersDirectory, filename);
+            }
 
             CultureInfo culture = CultureInfo.CurrentCulture;
             separator = (culture.TwoLetterISOLanguageName == "fr") ? ";" : ",";

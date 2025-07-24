@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="Channel Selection"
         Height="450"
-        Width="160"
+        Width="180"
         MinWidth="140"
         Background="{DynamicResource DarkBackground}">
 

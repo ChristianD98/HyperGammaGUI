@@ -61,7 +61,7 @@
           Placement="Bottom"
           StaysOpen="False">
                             <Border BorderThickness="0" Background="#1E1E1E">
-                                <ScrollViewer>
+                                <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                     <StackPanel IsItemsHost="True"/>
                                 </ScrollViewer>
                             </Border>

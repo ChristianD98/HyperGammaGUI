@@ -19,283 +19,223 @@
     </Window.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="50"/>
-        </Grid.RowDefinitions>
-
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="200"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Column="1"/>
-
-            <Grid Grid.Column="0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="40"/>
-                    <RowDefinition Height="45"/>
-                    <RowDefinition Height="180"/>
-                    <RowDefinition Height="40"/>
-                    <RowDefinition Height="45"/>
-                    <RowDefinition Height="40"/>
-                    <RowDefinition Height="60"/>
-                    <RowDefinition Height="40"/>
-                    <RowDefinition Height="45"/>
-                    <RowDefinition Height="40"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
 
 
-                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
-                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="1"/>
-                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="2"/>
-                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="3"/>
-                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="4"/>
-                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="5"/>
-                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="6"/>
-                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="7"/>
-                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="8"/>
-                <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="9"/>
-                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="10"/>
-                
-                <TextBlock Text="Channels" FontSize="20" FontWeight="Bold" Grid.Row="0"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Column="0"/>
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="180"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="80"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-                <Button x:Name="selectChannels" Content="Select" Width="90" Height="30" Grid.Row="1" Click="OpenChannelSelectionWindow"/>
+            <!-- All borders -->
+            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,5,5,1" Grid.Row="0"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="1"/>
+            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="2"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="3"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="4"/>
+            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="5"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="6"/>
+            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="7"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="8"/>
+            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="9"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="10"/>
+            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="11"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="12"/>
+            <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="13"/>
+            <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="5,1,5,1" Grid.Row="14"/>
 
-                <Grid Grid.Row="2" Margin="0,10,0,10">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="ChannelButtonPanel" />
-                    </ScrollViewer>
-                </Grid>
+            <!-- CAEN Digitizer -->
+            <TextBlock Text="CAEN Digitizer" FontWeight="Bold" Grid.Row="0"/>
+            <Button x:Name="connectDigitizerButton" Content="Connection" Width="90" Height="30" Grid.Row="1" Click="ConnectDigitizerClick"/>
 
-                <TextBlock Text="Calibration" FontSize="20" FontWeight="Bold" Grid.Row="3"/>
-
-                <Button x:Name="calibrationButton" Content="Calibrate" Width="90" Height="30" Grid.Row="4" Click="OpenCalibrationWindow"/>
-
-                <TextBlock Text="Gating" FontSize="20" FontWeight="Bold" Grid.Row="5"/>
-
-                <Grid Grid.Row="6">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="25"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Text="min" Margin="0,0,0,-5" Grid.Row="0" Grid.Column="0"/>
-                    <TextBlock Text="max" Margin="0,0,0,-5" Grid.Row="0" Grid.Column="1"/>
-
-                    <TextBox x:Name="minGating" Width="60" Grid.Row="1" Grid.Column="0"/>
-                    <TextBox x:Name="maxGating" Width="60" Grid.Row="1" Grid.Column="1"/>
-                </Grid>
-
-
-                <TextBlock Text="Temporal Binning" FontSize="20" FontWeight="Bold" Grid.Row="7"/>
-
-                <TextBox x:Name="temporalBinning" Width="90" Grid.Row="8"/>
-                <TextBlock Text="(s)" Margin="120,0,0,5" Grid.Row="8"/>
-
-                <TextBlock Text="Symmetry" FontSize="20" FontWeight="Bold" Grid.Row="9"/>
-
-                <Grid Grid.Row="10" Margin="0,10,0,10">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="35"/>
-                        <RowDefinition Height="35"/>
-                    </Grid.RowDefinitions>
-
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="105"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Text="Longitudinal" Grid.Row="0" Grid.Column="0"/>
-                    <TextBlock Text="Transverse" Grid.Row="1" Grid.Column="0"/>
-
-                    <ComboBox SelectedIndex="0"
-                              VerticalAlignment="Center"
-                              Width="80"
-                              HorizontalAlignment="Center"
-                              FontSize="14" 
-                              MaxDropDownHeight="400"
-                              Grid.Column="1" 
-                              Grid.Row="0">
-                        <ComboBoxItem Content="CH0"/>
-                        <ComboBoxItem Content="CH1"/>
-                        <ComboBoxItem Content="CH2"/>
-                        <ComboBoxItem Content="CH3"/>
-                        <ComboBoxItem Content="CH4"/>
-                        <ComboBoxItem Content="CH5"/>
-                        <ComboBoxItem Content="CH6"/>
-                        <ComboBoxItem Content="CH7"/>
-                        <ComboBoxItem Content="CH8"/>
-                        <ComboBoxItem Content="CH9"/>
-                        <ComboBoxItem Content="CH10"/>
-                        <ComboBoxItem Content="CH11"/>
-                        <ComboBoxItem Content="CH12"/>
-                        <ComboBoxItem Content="CH13"/>
-                        <ComboBoxItem Content="CH14"/>
-                        <ComboBoxItem Content="CH15"/>
-                        <ComboBoxItem Content="CH16"/>
-                        <ComboBoxItem Content="CH17"/>
-                        <ComboBoxItem Content="CH18"/>
-                        <ComboBoxItem Content="CH19"/>
-                        <ComboBoxItem Content="CH20"/>
-                        <ComboBoxItem Content="CH21"/>
-                        <ComboBoxItem Content="CH22"/>
-                        <ComboBoxItem Content="CH23"/>
-                        <ComboBoxItem Content="CH24"/>
-                        <ComboBoxItem Content="CH25"/>
-                        <ComboBoxItem Content="CH26"/>
-                        <ComboBoxItem Content="CH27"/>
-                        <ComboBoxItem Content="CH28"/>
-                        <ComboBoxItem Content="CH29"/>
-                        <ComboBoxItem Content="CH30"/>
-                        <ComboBoxItem Content="CH31"/>
-                    </ComboBox>
-
-                    <ComboBox SelectedIndex="0"
-                              VerticalAlignment="Center"
-                              Width="80"
-                              HorizontalAlignment="Center"
-                              FontSize="14" 
-                              MaxDropDownHeight="400"
-                              Grid.Column="1" 
-                              Grid.Row="1">
-                        <ComboBoxItem Content="CH0"/>
-                        <ComboBoxItem Content="CH1"/>
-                        <ComboBoxItem Content="CH2"/>
-                        <ComboBoxItem Content="CH3"/>
-                        <ComboBoxItem Content="CH4"/>
-                        <ComboBoxItem Content="CH5"/>
-                        <ComboBoxItem Content="CH6"/>
-                        <ComboBoxItem Content="CH7"/>
-                        <ComboBoxItem Content="CH8"/>
-                        <ComboBoxItem Content="CH9"/>
-                        <ComboBoxItem Content="CH10"/>
-                        <ComboBoxItem Content="CH11"/>
-                        <ComboBoxItem Content="CH12"/>
-                        <ComboBoxItem Content="CH13"/>
-                        <ComboBoxItem Content="CH14"/>
-                        <ComboBoxItem Content="CH15"/>
-                        <ComboBoxItem Content="CH16"/>
-                        <ComboBoxItem Content="CH17"/>
-                        <ComboBoxItem Content="CH18"/>
-                        <ComboBoxItem Content="CH19"/>
-                        <ComboBoxItem Content="CH20"/>
-                        <ComboBoxItem Content="CH21"/>
-                        <ComboBoxItem Content="CH22"/>
-                        <ComboBoxItem Content="CH23"/>
-                        <ComboBoxItem Content="CH24"/>
-                        <ComboBoxItem Content="CH25"/>
-                        <ComboBoxItem Content="CH26"/>
-                        <ComboBoxItem Content="CH27"/>
-                        <ComboBoxItem Content="CH28"/>
-                        <ComboBoxItem Content="CH29"/>
-                        <ComboBoxItem Content="CH30"/>
-                        <ComboBoxItem Content="CH31"/>
-                    </ComboBox>
-                </Grid>
-
-            </Grid>
-
-            <Grid Grid.Column="1">
+            <!-- Channels -->
+            <TextBlock Text="Channels" FontWeight="Bold" Grid.Row="2"/>
+            <Button x:Name="selectChannels" Content="Select" Width="90" Height="30" Grid.Row="3" Click="OpenChannelSelectionWindow"/>
+            <Grid Grid.Row="4" Margin="0,10,0,10">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="PlotStack" Orientation="Vertical"/>
+                    <StackPanel x:Name="ChannelButtonPanel" />
                 </ScrollViewer>
             </Grid>
 
-        </Grid>
+            <!-- Calibration -->
+            <TextBlock Text="Calibration" FontWeight="Bold" Grid.Row="5"/>
+            <Button x:Name="calibrationButton" Content="Calibrate" Width="90" Height="30" Grid.Row="6" Click="OpenCalibrationWindow"/>
 
-        <!-- Measurement START and STOP -->
-        <Grid Height="50" VerticalAlignment="Bottom" Background="{StaticResource DarkBackground}" Grid.Row="1">
-            <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2"/>
-            <Grid>
+            <!-- Gating -->
+            <TextBlock Text="Gating" FontWeight="Bold" Grid.Row="7"/>
+            <Grid Grid.Row="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="25"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="200"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="60"/>
-                    <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="80"/>
-                    <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="310"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="200"/>
                 </Grid.ColumnDefinitions>
 
-                <Grid Grid.Column="0" Margin="50,0,0,0">
+                <TextBlock Text="min" Margin="0,0,0,-5" Grid.Row="0" Grid.Column="0"/>
+                <TextBlock Text="max" Margin="0,0,0,-5" Grid.Row="0" Grid.Column="1"/>
+
+                <TextBox x:Name="minGating" Width="60" PreviewTextInput="FloatNumberValidationTextBox" TextWrapping="NoWrap" Grid.Row="1" Grid.Column="0"/>
+                <TextBox x:Name="maxGating" Width="60" PreviewTextInput="FloatNumberValidationTextBox" TextWrapping="NoWrap" Grid.Row="1" Grid.Column="1"/>
+            </Grid>
+
+            <!-- Temporal Binning -->
+            <TextBlock Text="Temporal Binning" FontWeight="Bold" Grid.Row="9"/>
+            <TextBox x:Name="temporalBinning" Width="90" Grid.Row="10" PreviewTextInput="FloatNumberValidationTextBox" TextWrapping="NoWrap"/>
+            <TextBlock Text="(s)" Margin="120,0,0,5" Grid.Row="10"/>
+
+            <!-- Symmetry -->
+            <TextBlock Text="Symmetry" FontWeight="Bold" Grid.Row="11"/>
+            <Grid Grid.Row="12" Margin="0,10,0,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="35"/>
+                    <RowDefinition Height="35"/>
+                </Grid.RowDefinitions>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="105"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="Longitudinal" Grid.Row="0" Grid.Column="0"/>
+                <TextBlock Text="Transverse" Grid.Row="1" Grid.Column="0"/>
+
+                <ComboBox x:Name="channelLongitudinal"
+                            VerticalAlignment="Center"
+                            Width="80"
+                            HorizontalAlignment="Center"
+                            FontSize="14" 
+                            MaxDropDownHeight="200"
+                            Grid.Column="1" 
+                            Grid.Row="0" />
+
+                <ComboBox x:Name="channelTransverse"
+                            VerticalAlignment="Center"
+                            Width="80"
+                            HorizontalAlignment="Center"
+                            FontSize="14" 
+                            MaxDropDownHeight="200"
+                            Grid.Column="1" 
+                            Grid.Row="1" />
+            </Grid>
+
+            <!-- Config -->
+            <TextBlock Text="Config" FontWeight="Bold" Grid.Row="13"/>
+            <Grid Grid.Row="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Button x:Name="openConfigFile" Content="Open" Width="90" Height="30" Margin="0,5,0,0" Grid.Row="0" Click="OpenConfigFileClick"/>
+                <Button x:Name="updateParameters" Content="Update" Width="90" Height="30" Margin="0,0,0,5" Grid.Row="1" Click="UpdateParametersClick"/>
+            </Grid>
+
+            <!-- Gamma-MRI image -->
+            <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="16"/>
+        </Grid>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="50"/>
+            </Grid.RowDefinitions>
+            
+            <Grid Grid.Row="0">
+                <TabControl Background="Transparent" BorderBrush="Transparent">
+                    <!-- Spectral Plots-->
+                    <TabItem Header="Spectral Plots" Foreground="{StaticResource TextColor}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="SpectralPlotPanel" />
+                        </ScrollViewer>
+                    </TabItem>
+                    <!-- Binning Plots-->
+                    <TabItem Header="Temporal Binning Plots" Foreground="{StaticResource TextColor}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="BinningPlotPanel" />
+                        </ScrollViewer>
+                    </TabItem>
+                    <!-- Asymetry Plots-->
+                    <TabItem Header="Asymmetry Plots" Foreground="{StaticResource TextColor}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="AsymmetryPlotPanel" />
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+            <!-- Measurement START and STOP -->
+            <Grid Height="50" VerticalAlignment="Bottom" Background="{StaticResource DarkBackground}" Grid.Row="1">
+                <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2"/>
+                <Grid>
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="50"/>
-                    </Grid.ColumnDefinitions>
-                    <!-- CONNECTED STATUS -->
-                    <TextBlock Text="CONNECTED"
-                       FontWeight="Bold"
-                       Grid.Column="0" />
-                    <local:LedControl x:Name="arduinoConnectedStatus" 
-                              LedColor="Green" 
-                              Height="50" 
-                              Width="50" 
-                              IsOn="True" 
-                              Grid.Column="1"/>
-                </Grid>
-
-
-                <ToggleButton Style="{StaticResource StartStopButtonStyle}"
-                      x:Name="StartStopGammaButton"
-                      Checked="StartGammaButton_Click"
-                      VerticalAlignment="Center"
-                      Unchecked="StopGammaButton_Click" 
-                      Grid.Column="2"/>
-
-                <Border Width="2" 
-                Height="25" 
-                Background="{StaticResource TextColor}"
-                Margin="5,0" 
-                VerticalAlignment="Center"
-                Grid.Column="3"/>
-
-
-                <TextBlock x:Name="timerTextBlock" 
-                   Text="00:00:00" 
-                   FontSize="18"
-                   Grid.Column="4"/>
-
-                <Border Width="2" 
-                Height="25" 
-                Background="{StaticResource TextColor}"
-                Margin="5,0" 
-                VerticalAlignment="Center"
-                Grid.Column="5"/>
-
-
-                <TextBlock x:Name="filenameTextBlock"
-                   Text=" FILE NAME :  "
-                   HorizontalAlignment="Left"
-                   Grid.Column="6"/>
-
-
-                <Grid Grid.Column="8" Margin="0,0,50,0">
-                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="310"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="50"/>
+                        <ColumnDefinition Width="200"/>
                     </Grid.ColumnDefinitions>
-                    <!-- INTERLOC STATUS -->
-                    <TextBlock Text="INTERLOCK" 
-                       FontWeight="Bold" 
-                       Grid.Column="0" />
-                    <local:LedControl x:Name="interlockStatus" 
-                              LedColor="Green"
-                              Height="50" 
-                              Width="50" 
-                              IsOn="False" 
-                              Grid.Column="1"/>
+
+                    <Grid Grid.Column="0" Margin="50,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="50"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- CONNECTED STATUS -->
+                        <TextBlock Text="CONNECTED"
+               FontWeight="Bold"
+               Grid.Column="0" />
+                        <local:LedControl x:Name="digitizerConnectedStatus" 
+                      LedColor="Green" 
+                      Height="50" 
+                      Width="50" 
+                      IsOn="True" 
+                      Grid.Column="1"/>
+                    </Grid>
+
+                    <TextBlock x:Name="timerTextBlock" 
+           Text="00:00:00" 
+           FontSize="18"
+           Grid.Column="2"/>
+
+                    <Border Width="2" 
+        Height="25" 
+        Background="{StaticResource TextColor}"
+        Margin="5,0" 
+        VerticalAlignment="Center"
+        Grid.Column="3"/>
+
+
+                    <TextBlock x:Name="filenameTextBlock"
+           Text=" FILE NAME :  "
+           HorizontalAlignment="Left"
+           Grid.Column="4"/>
+
                 </Grid>
             </Grid>
         </Grid>
+        
     </Grid>
 </Window>

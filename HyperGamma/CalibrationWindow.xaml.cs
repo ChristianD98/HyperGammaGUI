@@ -155,6 +155,45 @@ namespace HyperGamma
             {
                 MessageBox.Show($"Error saving calibration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+
+            /*
+            try
+            {
+                // Génère les lignes CSV
+                var csvLines = new List<string>
+                {
+                    "CH,a,b,c" // en-tête
+                };
+
+                foreach (uint channel in selectedChannels)
+                {
+                    string a = calibrationInputs[Tuple.Create(channel, "a")].Text;
+                    string b = calibrationInputs[Tuple.Create(channel, "b")].Text;
+                    string c = calibrationInputs[Tuple.Create(channel, "c")].Text;
+
+                    string line = $"CH{channel},{a},{b},{c}";
+                    csvLines.Add(line);
+                }
+
+                // Dossier Calibration
+                string runFolder = mainWindow.dataLogger.runDirectory;
+                string calibrationDir = System.IO.Path.Combine(runFolder, "calibration");
+                System.IO.Directory.CreateDirectory(calibrationDir);
+
+                // Nom du fichier CSV basé sur le nom du run
+                string runName = System.IO.Path.GetFileName(runFolder);
+                string filePath = System.IO.Path.Combine(calibrationDir, $"{runName}.csv");
+
+                // Écriture directe du fichier
+                System.IO.File.WriteAllLines(filePath, csvLines);
+
+                MessageBox.Show($"Calibration file saved to:\n{filePath}", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving calibration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+             */
         }
 
         private void ImportButton_Click(object sender, RoutedEventArgs e)

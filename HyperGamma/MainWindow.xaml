@@ -8,7 +8,7 @@
         Loaded="Window_Loaded"
         mc:Ignorable="d"
         WindowState="Maximized"
-        Title="HyperGamma" Height="900" MinHeight="620" Width="1500" MinWidth="750" Background="{DynamicResource DarkBackground}">
+        Title="HyperGamma" Height="1080" MinHeight="540" Width="1920" MinWidth="960" Background="{DynamicResource DarkBackground}">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -1550,6 +1550,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
@@ -1787,8 +1788,26 @@
                             </Grid>
                         </Grid>
                     </Grid>
-                    
-                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="3"/>
+
+                    <!-- Open Spectrometrie Gamma -->
+                    <Grid Grid.Row="3" Margin="3,10,4,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="25"/>
+                            <RowDefinition Height="45"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Background="{StaticResource GreyBackground}" BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="0"/>
+                        <Border BorderBrush="#1E1E1E" BorderThickness="1" Margin="0,1,1,1" Grid.Row="1"/>
+                        <TextBlock Text="Gamma Detector" FontSize="14" Grid.Column="0"/>
+
+                        <Grid Grid.Row="1">
+
+                            <Button x:Name="openGammaDetectorWindow" FontWeight="Bold" Height="35" Width="120" Content="Open" Click="OpenGammaDetectorWindow" Grid.Row="0"/>
+                           
+                        </Grid>
+                    </Grid>
+
+                    <Image Source="Images/GAMMA-MRI.png" Width="150" HorizontalAlignment="Center" Margin="0,0,0,20" Grid.Row="4"/>
                 </Grid>
             </Grid>
         </Grid>

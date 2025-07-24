@@ -38,6 +38,9 @@ using System.Text.RegularExpressions;
 using Microsoft.WindowsAPICodePack.Dialogs;
 using HarfBuzzSharp;
 using System.Runtime.InteropServices.ComTypes;
+using OpenTK.Graphics.ES10;
+using System.Windows.Media.Animation;
+
 
 
 namespace HyperGamma
@@ -69,7 +72,11 @@ namespace HyperGamma
         private Dictionary<int, bool> selectedChannels = new Dictionary<int, bool>();
         private Dictionary<uint, (double a, double b, double c)> calibrationData = new Dictionary<uint, (double, double, double)>();
 
-
+        private Dictionary<uint, long> lastBinTimestamp = new Dictionary<uint, long>();
+        private Dictionary<uint, List<double>> sumCountsDict = new Dictionary<uint, List<double>>();
+        private Dictionary<uint, List<double>> timeBinsDict = new Dictionary<uint, List<double>>();
+        private Dictionary<uint, int> binIteration = new Dictionary<uint, int>();
+        private Dictionary<uint, double> previousSum = new Dictionary<uint, double>();
 
 
         // Colors
@@ -86,7 +93,8 @@ namespace HyperGamma
         private Brush redStroke;
         private Brush redFill;
         private Brush textColorBrush;
-
+        private System.Windows.Media.Color textColor;
+        private System.Windows.Media.Color darkBackground;
 
         public GammaDetectorWindow(MainWindow mainWindow)
         {
@@ -94,18 +102,7 @@ namespace HyperGamma
             this.mainWindow = mainWindow;
             DataContext = this;
 
-            // Explicitly initialize DPPParams if not using the constructor approach
-            gParams.DPPParams = new CAEN_DGTZ_DPP_QDC_Params_t(); // Initialize DPPParams
-            gParams.DCoffset = new uint[MAX_CHANNELS]; // Initialize DCoffset array
-            // Explicitly initialize DefaultTriggerThr (if needed)
-            gParams.DefaultTriggerThr = new uint(); // Assign a default value for DefaultTriggerThr
-            gParams.TriggerThreshold = new uint[MAX_CHANNELS];
-
-            acqTimer = new DispatcherTimer();
-            acqTimer.Interval = TimeSpan.FromMilliseconds(100);
-            acqTimer.Tick += AcqTimer_Tick;
-
-            // Colors           
+            // Colors
             blueStroke = (Brush)this.Resources["myBlue"];
             blue = ((SolidColorBrush)this.Resources["myBlue"]).Color;
             blueFill = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, blue.R, blue.G, blue.B));
@@ -123,6 +120,19 @@ namespace HyperGamma
             redFill = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, red.R, red.G, red.B));
             redFill.Freeze();
             textColorBrush = (Brush)this.Resources["TextColor"];
+            textColor = ((SolidColorBrush)this.Resources["TextColor"]).Color;
+            darkBackground = ((SolidColorBrush)this.Resources["DarkBackground"]).Color;
+
+            // Explicitly initialize DPPParams if not using the constructor approach
+            gParams.DPPParams = new CAEN_DGTZ_DPP_QDC_Params_t(); // Initialize DPPParams
+            gParams.DCoffset = new uint[MAX_CHANNELS]; // Initialize DCoffset array
+            // Explicitly initialize DefaultTriggerThr (if needed)
+            gParams.DefaultTriggerThr = new uint(); // Assign a default value for DefaultTriggerThr
+            gParams.TriggerThreshold = new uint[MAX_CHANNELS];
+
+            acqTimer = new DispatcherTimer();
+            acqTimer.Interval = TimeSpan.FromMilliseconds(100);
+            acqTimer.Tick += AcqTimer_Tick;
 
             int ret;
             // Set Parameters (default values or read from config file)
@@ -137,7 +147,12 @@ namespace HyperGamma
             if (ret != 0)
             {
                 Debug.WriteLine("Error during acquisition setup (ret = %d) .... Exiting\n", ret);
+                digitizerConnectedStatus.IsOn = false;
                 running = 0;
+            }
+            else
+            {
+                digitizerConnectedStatus.IsOn = true;
             }
         }
         protected override void OnClosed(EventArgs e)
@@ -155,6 +170,7 @@ namespace HyperGamma
             gAcqrun = 0;
             gStopped = 1;
             gRestart = 1;
+            mainWindow.isGammaDetectorWindowOpen = false;
         }
         private void AcqTimer_Tick(object sender, EventArgs e)
         {
@@ -704,7 +720,6 @@ namespace HyperGamma
                 if (ret != (int)CAEN_DGTZ_ErrorCode.CAEN_DGTZ_Success)
                 {
                     Debug.WriteLine($"Error sending software trigger (ret = {ret}): exiting...");
-                    Environment.Exit(-1);
                 }
             }
 
@@ -719,6 +734,7 @@ namespace HyperGamma
             if (ret != (int)CAEN_DGTZ_ErrorCode.CAEN_DGTZ_Success)
             {
                 Debug.WriteLine("Readout Error");
+                digitizerConnectedStatus.IsOn = false;
                 return ret;
             }
             if (bsize == 0)
@@ -729,36 +745,6 @@ namespace HyperGamma
             if (ret != (int)CAEN_DGTZ_ErrorCode.CAEN_DGTZ_Success)
             {
                 Debug.WriteLine($"Error during CAEN_DGTZ_GetDPPEvents() call (ret = {ret}): exiting...");
-                Environment.Exit(-1);
-            }
-
-            // Save CSV
-            if (gSaveCSVFile != 0)
-            {
-                for (int j = 0; j < NumEvents[0]; ++j)
-                {
-                    IntPtr firstEventPtr = IntPtr.Add(gEvent[0], j * eventSize);
-                    var firstEvt = Marshal.PtrToStructure<CAEN_DGTZ_DPP_QDC_Event_t>(firstEventPtr);
-
-                    ulong timestamp = firstEvt.TimeTag;
-                    csvFile.Write($"{timestamp}");
-                    csvFile.Write($",{EventID}");
-                    EventID++;
-                    for (int i = 0; i < gEquippedChannels; ++i)
-                    {
-                        IntPtr evtPtr = IntPtr.Add(gEvent[i], j * eventSize);
-                        var evt = Marshal.PtrToStructure<CAEN_DGTZ_DPP_QDC_Event_t>(evtPtr);
-                        if (((gParams.ChannelTriggerMask >> i) & 0x1) != 0)
-                        {
-                            csvFile.Write($",{evt.Charge}");
-                        }
-                        else
-                        {
-                            csvFile.Write($",0");
-                        }
-                    }
-                    csvFile.WriteLine();
-                }
             }
 
             gCurrTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -775,7 +761,7 @@ namespace HyperGamma
                     }
                 }
 
-                PlotStack.Children.Clear();
+                SpectralPlotPanel.Children.Clear();
                 foreach (uint i in gActiveChannels)
                 {
                     for (int j = 0; j < NumEvents[i]; ++j)
@@ -811,78 +797,170 @@ namespace HyperGamma
 
                     }
 
-                    Dispatcher.Invoke(() =>
+                    double[] energyX;
+                    double[] countsY;
+
+                    bool isCalibrated = calibrationData.ContainsKey(i);
+
+                    if (isCalibrated)
                     {
-                        double[] energyX;
-                        double[] countsY;
+                        var (a, b, c) = calibrationData[i];
+                        energyX = Enumerable.Range(0, dpp_qdc.HISTO_NBIN)
+                                            .Select(ch => a * ch * ch + b * ch + c)
+                                            .ToArray();
+                        countsY = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
+                    }
+                    else
+                    {
+                        // Pas de calibration => X = canal brut (0 à 8191)
+                        energyX = Enumerable.Range(0, dpp_qdc.HISTO_NBIN).Select(ch => (double)ch).ToArray();
+                        countsY = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
+                    }
 
-                        bool isCalibrated = calibrationData.ContainsKey(i);
+                    UpdateSpectralPlots(i, energyX, countsY, isCalibrated);
+                    if (double.TryParse(minGating.Text, out double gateMin) &&
+                        double.TryParse(maxGating.Text, out double gateMax) &&
+                        double.TryParse(temporalBinning.Text, out double t_bin))
+                    {
+                        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-                        if (isCalibrated)
+                        // Init timestamp si nécessaire
+                        if (!lastBinTimestamp.ContainsKey(i))
+                            lastBinTimestamp[i] = now;
+
+                        // Init des listes si nécessaire
+                        if (!sumCountsDict.ContainsKey(i))
+                            sumCountsDict[i] = new List<double>();
+                        if (!timeBinsDict.ContainsKey(i))
+                            timeBinsDict[i] = new List<double>();
+
+                        // Init compteur d'itération
+                        if (!binIteration.ContainsKey(i))
+                            binIteration[i] = 0;
+
+                        // Init somme précédente
+                        if (!previousSum.ContainsKey(i))
+                            previousSum[i] = 0;
+
+                        if (now - lastBinTimestamp[i] >= t_bin * 1000)
                         {
-                            var (a, b, c) = calibrationData[i];
-                            energyX = Enumerable.Range(0, dpp_qdc.HISTO_NBIN)
-                                                .Select(ch => a * ch * ch + b * ch + c)
-                                                .ToArray();
-                            countsY = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
+                            // === Intégrale dans la fenêtre de gating ===
+                            double currentSum = 0;
+                            for (int k = 0; k < energyX.Length; k++)
+                            {
+                                if (energyX[k] >= gateMin && energyX[k] <= gateMax)
+                                    currentSum += countsY[k];
+                            }
+
+                            // === Calcule de la différence d’intégrale ===
+                            double deltaSum = currentSum - previousSum[i];
+                            previousSum[i] = currentSum;
+
+                            double time = binIteration[i] * t_bin;
+                            binIteration[i]++;
+
+                            sumCountsDict[i].Add(deltaSum);
+                            timeBinsDict[i].Add(time);
+
+                            UpdateBinningPlots(i, sumCountsDict[i], timeBinsDict[i]);
+
+                            lastBinTimestamp[i] = now;
+
+                            if (channelLongitudinal.SelectedItem is string ch1Str &&
+                                channelTransverse.SelectedItem is string ch2Str &&
+                                uint.TryParse(ch1Str.Replace("CH", ""), out uint ch1) &&
+                                uint.TryParse(ch2Str.Replace("CH", ""), out uint ch2))
+                            {
+                                var alpha = new List<double>();
+                                int count = Math.Min(sumCountsDict[ch1].Count, sumCountsDict[ch2].Count);
+
+                                for (int k = 0; k < count; k++)
+                                {
+
+                                    if (sumCountsDict[ch1][k] + sumCountsDict[ch2][k] != 0)
+                                        alpha.Add((sumCountsDict[ch1][k] - sumCountsDict[ch2][k]) / (sumCountsDict[ch1][k] + sumCountsDict[ch2][k]));
+                                    else
+                                        alpha.Add(double.NaN);
+                                }
+
+                                UpdateAsymmetryPlots(alpha, timeBinsDict[i]);
+                            }
                         }
-                        else
-                        {
-                            // Pas de calibration => X = canal brut (0 à 8191)
-                            energyX = Enumerable.Range(0, dpp_qdc.HISTO_NBIN).Select(ch => (double)ch).ToArray();
-                            countsY = dpp_qdc.gHisto[i].Select(x => (double)x).ToArray();
-                        }
-
-                        var plotControl = new WpfPlot
-                        {
-                            Height = (this.Height - 90) / gActiveChannels.Count, // -50 offset for the start measurment bar
-                        };
-
-                        var plt = plotControl.Plot;
-                        plotControl.Name = "CH" + i.ToString();
-
-                        var barPlot = plt.Add.Bars(energyX, countsY);
-
-
-                        foreach (var bar in barPlot.Bars)
-                        {
-                            bar.LineWidth = 1;
-                            bar.LineColor = new ScottPlot.Color(blue.R, blue.G, blue.B);
-                        }
-
-                        // === THEME SOMBRE ===
-                        ScottPlot.TickGenerators.NumericAutomatic myTickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
-                        myTickGenerator.LabelFormatter = CustomFormatter;
-                        plt.Axes.Left.TickGenerator = myTickGenerator;
-                        plt.Axes.AutoScale();
-                        var limits = plt.Axes.GetLimits();
-                        plt.Axes.SetLimits(0, limits.Right, 0, limits.Top);
-                        plt.FigureBackground.Color = new ScottPlot.Color("#1c1c1e");
-                        plt.Axes.Color(new ScottPlot.Color("#888888"));
-
-                        plt.Grid.XAxisStyle.MajorLineStyle.IsVisible = false;
-                        plt.Grid.XAxisStyle.MinorLineStyle.IsVisible = false;
-                        plt.Grid.YAxisStyle.MajorLineStyle.IsVisible = false;
-                        plt.Grid.YAxisStyle.MinorLineStyle.IsVisible = false;
-                        // =====================
-
-                        plt.XLabel(isCalibrated ? "Energy (keV)" : "ADC channels");
-                        plt.YLabel("Count");
-
-                        plt.Title(isCalibrated ? $"Channel {i} (Calibrated)" : $"Channel {i} (ADC counts)");
-
-                        PlotStack.Children.Add(plotControl);
-                        SortPlotsByTitle();
-
-                        plotControl.Refresh();
-                    });
+                    }
                 }
                 gPrevHPlotTime = gCurrTime;
                 gBytesRead += bsize;
             }
             return 0;
         }
-        static string CustomFormatter(double arg)
+        private void UpdateSpectralPlots(uint i, double[] energyX, double[] countsY, bool isCalibrated)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                var plotHeight = (this.Height - 100) / gActiveChannels.Count; // -100 offset for the start measurment bar
+                if (plotHeight < 200)
+                {
+                    plotHeight = 200;
+                }
+                var plotControl = new WpfPlot
+                {
+                    Height = plotHeight,
+                };
+
+                var plt = plotControl.Plot;
+                plotControl.Name = "CH" + i.ToString();
+
+                var barPlot = plt.Add.Bars(energyX, countsY);
+
+
+                foreach (var bar in barPlot.Bars)
+                {
+                    bar.LineWidth = 1;
+                    bar.LineColor = new ScottPlot.Color(blue.R, blue.G, blue.B);
+                }
+
+                // === THEME SOMBRE ===
+                ScottPlot.TickGenerators.NumericAutomatic myTickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
+                myTickGenerator.LabelFormatter = CustomFormatter;
+                plt.Axes.Left.TickGenerator = myTickGenerator;
+                plt.Axes.AutoScale();
+                var limits = plt.Axes.GetLimits();
+                plt.Axes.SetLimits(0, limits.Right, 0, limits.Top);
+                plt.FigureBackground.Color = new ScottPlot.Color(darkBackground.R, darkBackground.G, darkBackground.B);
+                plt.Axes.Color(new ScottPlot.Color(textColor.R, textColor.G, textColor.B));
+
+                plt.Grid.XAxisStyle.MajorLineStyle.IsVisible = false;
+                plt.Grid.XAxisStyle.MinorLineStyle.IsVisible = false;
+                plt.Grid.YAxisStyle.MajorLineStyle.IsVisible = false;
+                plt.Grid.YAxisStyle.MinorLineStyle.IsVisible = false;
+                // =====================
+
+                plt.XLabel(isCalibrated ? "Energy (keV)" : "ADC channels");
+                plt.YLabel("Count");
+
+                plt.Title(isCalibrated ? $"Channel {i} (Calibrated)" : $"Channel {i} (ADC counts)");
+
+                if (double.TryParse(minGating.Text, out double gateMin) &&
+                    double.TryParse(maxGating.Text, out double gateMax))
+                {
+                    var gateSpan = plt.Add.HorizontalSpan(gateMin, gateMax, color: new ScottPlot.Color(green.R, green.G, green.B, 50));
+
+                    var lineMin = plt.Add.VerticalLine(gateMin, color: new ScottPlot.Color(green.R, green.G, green.B), pattern: LinePattern.Dashed);
+                    lineMin.Text = "Min";
+                    lineMin.LabelOppositeAxis = true;
+
+                    var lineMax = plt.Add.VerticalLine(gateMax, color: new ScottPlot.Color(green.R, green.G, green.B), pattern: LinePattern.Dashed);
+                    lineMax.Text = "Max";
+                    lineMax.LabelOppositeAxis = true;
+                }
+
+                SpectralPlotPanel.Children.Add(plotControl);
+                SortPlotsByTitle();
+
+                plotControl.Refresh();
+            });
+        }
+        private static string CustomFormatter(double arg)
         {
             if (arg == Math.Floor(arg)) // whole number 
             {
@@ -894,7 +972,7 @@ namespace HyperGamma
         private void SortPlotsByTitle()
         {
             // Get all WpfPlot items from the StackPanel
-            var plots = PlotStack.Children.OfType<WpfPlot>().ToList();
+            var plots = SpectralPlotPanel.Children.OfType<WpfPlot>().ToList();
 
             // Parse the numeric suffix from each plot's title
             var sorted = plots.OrderBy(p =>
@@ -905,9 +983,140 @@ namespace HyperGamma
             }).ToList();
 
             // Clear and re-add in sorted order
-            PlotStack.Children.Clear();
+            SpectralPlotPanel.Children.Clear();
             foreach (var plot in sorted)
-                PlotStack.Children.Add(plot);
+                SpectralPlotPanel.Children.Add(plot);
+        }
+        private void UpdateBinningPlots(uint i, List<double> sumCounts, List<double> timeBins)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                string plotName = "BIN_CH" + i.ToString();
+
+                // Chercher si un plot avec ce nom existe déjà
+                var existingPlot = BinningPlotPanel.Children
+                    .OfType<WpfPlot>()
+                    .FirstOrDefault(p => p.Name == plotName);
+
+                if (existingPlot != null)
+                {
+                    // Mettre à jour les données du scatter existant
+                    var plt = existingPlot.Plot;
+                    plt.Clear(); // Supprime les anciennes courbes
+
+                    var scatterPlot = plt.Add.Scatter(
+                        timeBins.ToArray(), sumCounts.ToArray(),
+                        color: new ScottPlot.Color(green.R, green.G, green.B));
+                    scatterPlot.LineWidth = 2;
+
+                    plt.Axes.AutoScale();
+                    existingPlot.Refresh();
+                }
+                else
+                {
+                    // === Création d’un nouveau plot ===
+                    var plotHeight = (this.Height - 90) / gActiveChannels.Count;
+                    if (plotHeight < 200)
+                        plotHeight = 200;
+
+                    var plotControl = new WpfPlot
+                    {
+                        Height = plotHeight,
+                        Name = plotName
+                    };
+
+                    var plt = plotControl.Plot;
+
+                    var scatterPlot = plt.Add.Scatter(
+                        timeBins.ToArray(), sumCounts.ToArray(),
+                        color: new ScottPlot.Color(blue.R, blue.G, blue.B));
+                    scatterPlot.LineWidth = 2;
+
+                    // THEME SOMBRE
+                    ScottPlot.TickGenerators.NumericAutomatic myTickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
+                    myTickGenerator.LabelFormatter = CustomFormatter;
+                    plt.Axes.Left.TickGenerator = myTickGenerator;
+                    plt.Axes.AutoScale();
+                    var limits = plt.Axes.GetLimits();
+                    plt.Axes.SetLimits(0, limits.Right, 0, limits.Top);
+                    plt.FigureBackground.Color = new ScottPlot.Color(darkBackground.R, darkBackground.G, darkBackground.B);
+                    plt.Axes.Color(new ScottPlot.Color(textColor.R, textColor.G, textColor.B));
+
+                    plt.Grid.XAxisStyle.MajorLineStyle.IsVisible = false;
+                    plt.Grid.XAxisStyle.MinorLineStyle.IsVisible = false;
+                    plt.Grid.YAxisStyle.MajorLineStyle.IsVisible = false;
+                    plt.Grid.YAxisStyle.MinorLineStyle.IsVisible = false;
+
+                    plt.XLabel("Time (s)");
+                    plt.YLabel("Gated Integral");
+                    plt.Title($"Channel {i}");
+
+                    BinningPlotPanel.Children.Add(plotControl);
+                    plotControl.Refresh();
+                }
+            });
+        }
+        private void UpdateAsymmetryPlots(List<double> alphaValues, List<double> timeBins)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                string plotName = "ASYMMETRY_PLOT";
+
+                var existingPlot = AsymmetryPlotPanel.Children
+                    .OfType<WpfPlot>()
+                    .FirstOrDefault(p => p.Name == plotName);
+
+                if (existingPlot != null)
+                {
+                    var plt = existingPlot.Plot;
+                    plt.Clear();
+
+                    var scatterPlot = plt.Add.Scatter(
+                        timeBins.ToArray(), alphaValues.ToArray(),
+                        color: new ScottPlot.Color(yellow.R, yellow.G, yellow.B));
+                    scatterPlot.LineWidth = 2;
+
+                    plt.Axes.AutoScale();
+                    existingPlot.Refresh();
+                }
+                else
+                {
+                    var plotControl = new WpfPlot
+                    {
+                        Height = this.Height - 90,
+                        Name = plotName
+                    };
+
+                    var plt = plotControl.Plot;
+
+                    var scatterPlot = plt.Add.Scatter(
+                        timeBins.ToArray(), alphaValues.ToArray(),
+                        color: new ScottPlot.Color(255, 200, 0));
+                    scatterPlot.LineWidth = 2;
+
+                    // Thème sombre
+                    ScottPlot.TickGenerators.NumericAutomatic myTickGenerator = new ScottPlot.TickGenerators.NumericAutomatic();
+                    myTickGenerator.LabelFormatter = CustomFormatter;
+                    plt.Axes.Left.TickGenerator = myTickGenerator;
+                    plt.Axes.AutoScale();
+                    var limits = plt.Axes.GetLimits();
+                    plt.Axes.SetLimits(0, limits.Right, -1.1, 1.1); // Alpha ∈ [-1, 1]
+                    plt.FigureBackground.Color = new ScottPlot.Color(darkBackground.R, darkBackground.G, darkBackground.B);
+                    plt.Axes.Color(new ScottPlot.Color(textColor.R, textColor.G, textColor.B));
+
+                    plt.Grid.XAxisStyle.MajorLineStyle.IsVisible = false;
+                    plt.Grid.XAxisStyle.MinorLineStyle.IsVisible = false;
+                    plt.Grid.YAxisStyle.MajorLineStyle.IsVisible = false;
+                    plt.Grid.YAxisStyle.MinorLineStyle.IsVisible = false;
+
+                    plt.XLabel("Time (s)");
+                    plt.YLabel("Asymmetry");
+                    plt.Title("Asymmetry");
+
+                    AsymmetryPlotPanel.Children.Add(plotControl);
+                    plotControl.Refresh();
+                }
+            });
         }
         private void PrintStatistics(uint refresh_time)
         {
@@ -927,7 +1136,7 @@ namespace HyperGamma
                 {
                     gTotEvCnt += gChEvCnt[i];
                 }
-
+                /*
                 Debug.WriteLine("*********** Global statistics ***************");
                 Debug.WriteLine("=============================================\n");
                 Debug.WriteLine($"Run ID               = {gRunID}");
@@ -938,7 +1147,7 @@ namespace HyperGamma
 
                 Debug.WriteLine($"******** Group  {grp4stats} statistics **************\n");
                 Debug.WriteLine("Ch  Rate(KHz)   EvCounts\n");
-
+                */
                 for (int i = 0; i < 8; ++i)
                 {
                     int chIndex = grp4stats * 8 + i;
@@ -958,7 +1167,7 @@ namespace HyperGamma
                 PrevEvCnt = gTotEvCnt;
             }
         }
-        private void StartGammaButton_Click(object sender, RoutedEventArgs e) // Start the measurmenent
+        public void StartGammaMeasurement() // Start the measurmenent
         {
 
             headerWritten = false;
@@ -971,42 +1180,32 @@ namespace HyperGamma
                 acqTimer.Start();
                 mainWindow.GeneralClockTimer.Start();
             }
-
-        
-
-            
-            var dialog = new CommonOpenFileDialog();
-            dialog.IsFolderPicker = true;
-            dialog.Title = "Select Data Directory";
-
-            if (dialog.ShowDialog() == CommonFileDialogResult.Ok)
+            if(mainWindow.dataLogger.isFolderChosen == true)
             {
-                string filename, fname;
+                string runFolder = mainWindow.dataLogger.runDirectory;
+                string spectroFolder = System.IO.Path.Combine(runFolder, "spectrocopy");
+                if (!Directory.Exists(spectroFolder))
+                    Directory.CreateDirectory(spectroFolder);
 
-                dataDirectory = dialog.FileName;
+                // Nom du fichier (ex: run_2025-07-24_14-32-00.BIN)
+                string runName = System.IO.Path.GetFileName(runFolder); // ex: run_2025-07-24_14-32-00
+                string fname = $"{runName}.BIN";
 
-                // Build filename
-                string delimiter = "\\run";
-                string token = null;
+                // Chemin complet du fichier
+                string filename = System.IO.Path.Combine(spectroFolder, fname);
 
-                int index = dataDirectory.IndexOf(delimiter, StringComparison.OrdinalIgnoreCase);
-                if (index >= 0)
-                    token = dataDirectory.Substring(index + delimiter.Length);
-
-                fname = token != null ? $"run{token}.BIN" : "test.BIN";
-                filename = System.IO.Path.Combine(dataDirectory, fname);
-
+                // Crée le fichier binaire
                 binaryFile = new BinaryWriter(File.Open(filename, FileMode.Create));
 
-                filenameTextBlock.Text = filename.ToString();
+                // Affiche dans l’interface
+                filenameTextBlock.Text = $" FILE NAME :  {runName}";
 
-
+                // Debug
                 System.Diagnostics.Debug.WriteLine($"Opened binary file: {filename}");
                 binaryOpen = true;
-               
             }
         }
-        private void StopGammaButton_Click(object sender, RoutedEventArgs e) // Stop the measurement
+        public void StopGammaMeasurement() // Stop the measurement
         {
             gAcqrun = 0;
             gStopped = 1;
@@ -1064,7 +1263,25 @@ namespace HyperGamma
                         ChannelButtonPanel.Children.Add(btn);
                     }
                 }
+                UpdateChannelComboBoxes();
             }
+        }
+        private void UpdateChannelComboBoxes()
+        {
+            var selectedChannelNames = selectedChannels
+                .Where(kvp => kvp.Value)
+                .Select(kvp => $"CH{kvp.Key}")
+                .ToList();
+
+            channelLongitudinal.ItemsSource = selectedChannelNames;
+            channelTransverse.ItemsSource = selectedChannelNames;
+
+            // Optionnel : Sélectionne le premier élément si aucun n'est sélectionné
+            if (channelLongitudinal.SelectedItem == null && selectedChannelNames.Count > 0)
+                channelLongitudinal.SelectedIndex = 0;
+
+            if (channelTransverse.SelectedItem == null && selectedChannelNames.Count > 0)
+                channelTransverse.SelectedIndex = 0;
         }
         private void OpenCalibrationWindow(object sender, RoutedEventArgs e)
         {
@@ -1094,6 +1311,82 @@ namespace HyperGamma
                     double c = entry.Value.c;
                 }
             }
+        }
+        private void ConnectDigitizerClick(object sender, RoutedEventArgs e)
+        {
+            int ret;
+            // Set Parameters (default values or read from config file)
+            ret = SetupParameters(ref gParams, configFile);
+            if (ret < 0)
+            {
+                Debug.WriteLine("Error in setting parameters");
+                Debug.WriteLine("Exiting...");
+                return; // Exit if parameters setup fails
+            }
+            ret = SetupAcquisition();
+            if (ret != 0)
+            {
+                Debug.WriteLine("Error during acquisition setup (ret = %d) .... Exiting\n", ret);
+                digitizerConnectedStatus.IsOn = false;
+                running = 0;
+            }
+            else
+            {
+                digitizerConnectedStatus.IsOn = true;
+            }
+        }
+        private void OpenConfigFileClick(object sender, RoutedEventArgs e)
+        {
+            string filePath = configFile;
+
+            if (File.Exists(filePath))
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = filePath,
+                    UseShellExecute = true // Ouvre avec l'application par défaut
+                };
+                System.Diagnostics.Process.Start(psi);
+            }
+            else
+            {
+                MessageBox.Show("Le fichier texte n'existe pas.", "Erreur", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        private void UpdateParametersClick(object sender, RoutedEventArgs e)
+        {
+            int ret;
+            // Set Parameters (default values or read from config file)
+            ret = SetupParameters(ref gParams, configFile);
+            if (ret < 0)
+            {
+                Debug.WriteLine("Error in setting parameters");
+                Debug.WriteLine("Exiting...");
+                return; // Exit if parameters setup fails
+            }
+        }
+        private void FloatNumberValidationTextBox(object sender, TextCompositionEventArgs e) // Accept only numbers and decimal separator
+        {
+            TextBox textBox = sender as TextBox;
+            string decimalSeparator = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+
+            string input = e.Text;
+            if (input == "." || input == ",")
+            {
+                if (textBox.Text.Contains(decimalSeparator))
+                {
+                    e.Handled = true;
+                    return;
+                }
+                input = decimalSeparator;
+            }
+            Regex regex = new Regex("[^0-9" + Regex.Escape(decimalSeparator) + "]");
+            e.Handled = regex.IsMatch(input);
+        }
+        private void IntNumberValidationTextBox(object sender, TextCompositionEventArgs e) // Accept only int numbers
+        {
+            Regex regex = new Regex("[^0-9]+");
+            e.Handled = regex.IsMatch(e.Text);
         }
     }
 }
