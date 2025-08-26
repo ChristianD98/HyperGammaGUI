@@ -23,8 +23,7 @@ namespace HyperGamma.Classes
 
 
         string fullMessage =
-                "LAS:FAN1?;" +
-                "LAS:FAN2?;" +
+                "LAS:FAN?;" +
                 "LAS:PELT?;" +
                 "LAS:TC1?;" +
                 "MONITOR:TC1?;" +
@@ -37,16 +36,11 @@ namespace HyperGamma.Classes
                 "MONITOR:TC8?;" +
                 "OVEN:HTP?;" +
                 "OVEN:HT?;" +
-                "OVEN:FAN1?;" +
-                "OVEN:FAN2?;" +
-                "OVEN:FAN3?;" +
-                "OVEN:FAN4?;" +
                 "OVEN:TC1?;" +
                 "WTCOOL:TC1?;" +
                 "WTCOOL:TC2?;" +
                 "WTCOOL:PELT?;" +
-                "WTCOOL:FAN1?;" +
-                "WTCOOL:FAN2?;" +
+                "WTCOOL:FAN?;" +
                 "MGNT:HT?;" +
                 "MGNT:TC1?;" +
                 "MGNT:TC2?;" +
@@ -65,7 +59,7 @@ namespace HyperGamma.Classes
 
         public Dictionary<string, float> data = new Dictionary<string, float>();
         private string _tempCommand = null;
-        private const int ExpectedKeyCount = 39;
+        private const int ExpectedKeyCount = 33;
 
 
         public void Init(string portName, int baudRate = 115200)
@@ -99,7 +93,7 @@ namespace HyperGamma.Classes
                 _serialPort.Open();
                 //Connected = true;
 
-                _commTimer = new System.Threading.Timer(commTimerFunc, null, 0, 100);
+                _commTimer = new System.Threading.Timer(commTimerFunc, null, 0, 150);
                 Console.WriteLine("Port série ouvert.");
             }
             catch (Exception ex)

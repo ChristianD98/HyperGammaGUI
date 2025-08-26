@@ -682,14 +682,12 @@ namespace HyperGamma
         {
             if (gammaCOMMS.Connected)
             {
-                gammaCOMMS.AddCmd("LAS:FAN1 0;" +
-                              "LAS:FAN2 0;" +
+                gammaCOMMS.AddCmd("LAS:FAN 0;" +
                               "OVEN:HT 0;" +
                               "OVEN:HTP 0;" +
                               "WTCOOL:WTP1 0;" +
                               "WTCOOL:WTP2 0;" +
-                              "WTCOOL:FAN1 0;" + 
-                              "WTCOOL:FAN2 0;");
+                              "WTCOOL:FAN 0;");
             }
             if (ldx36000.Connected)
             {
@@ -843,14 +841,14 @@ namespace HyperGamma
                 arduinoConnectedStatus.IsOn = true;
 
                 // Check if the laser fan is active
-                if ((gammaCOMMS.data["LAS:FAN1?"] == 1) && (gammaCOMMS.data["LAS:FAN2?"] == 1))
+                if (gammaCOMMS.data["LAS:FAN?"] == 1)
                 {
                     isLaserCoolingOn = true;
                     LaserCoolingButton.Content = "ON";
                     LaserCoolingButton.Background = (Brush)this.Resources["myDarkBlue"];
                     LaserCoolingActive.LedColor = Colors.Green;
                 }
-                else if ((gammaCOMMS.data["LAS:FAN1?"] == 0) && (gammaCOMMS.data["LAS:FAN2?"] == 0))
+                else if (gammaCOMMS.data["LAS:FAN?"] == 0)
                 {
                     isLaserCoolingOn = false;
                     LaserCoolingButton.Content = "OFF";
@@ -904,14 +902,14 @@ namespace HyperGamma
                 }
 
                 // Check if the Water Fan is active
-                if ((gammaCOMMS.data["WTCOOL:FAN1?"] == 1) && (gammaCOMMS.data["WTCOOL:FAN2?"] == 1))
+                if (gammaCOMMS.data["WTCOOL:FAN?"] == 1)
                 {
                     isWaterFanOn = true;
                     WaterFanButton.Content = "ON";
                     WaterFanButton.Background = (Brush)this.Resources["myDarkBlue"];
                     OvenCoolingActive.LedColor = Colors.Green;
                 }
-                else if ((gammaCOMMS.data["WTCOOL:FAN1?"] == 0) && (gammaCOMMS.data["WTCOOL:FAN2?"] == 0))
+                else if (gammaCOMMS.data["WTCOOL:FAN?"] == 0)
                 {
                     isWaterFanOn = false;
                     WaterFanButton.Content = "OFF";
@@ -1390,11 +1388,11 @@ namespace HyperGamma
             {
                 if (!isLaserCoolingOn)
                 {
-                    gammaCOMMS.AddCmd("LAS:FAN1 1;LAS:FAN2 1;");
+                    gammaCOMMS.AddCmd("LAS:FAN 1;");
                 }
                 else
                 {
-                    gammaCOMMS.AddCmd("LAS:FAN1 0;LAS:FAN2 0;");
+                    gammaCOMMS.AddCmd("LAS:FAN 0;");
                     ldx36000.QueueCommand("LAS:OUT 0");
                 }
             }
@@ -1684,11 +1682,11 @@ namespace HyperGamma
             {
                 if (!isWaterFanOn)
                 {
-                    gammaCOMMS.AddCmd("WTCOOL:FAN1 1;WTCOOL:FAN2 1;");
+                    gammaCOMMS.AddCmd("WTCOOL:FAN 1");
                 }
                 else
                 {
-                    gammaCOMMS.AddCmd("WTCOOL:FAN1 0;WTCOOL:FAN2 0;");
+                    gammaCOMMS.AddCmd("WTCOOL:FAN 0;");
                 }
             }
             else
