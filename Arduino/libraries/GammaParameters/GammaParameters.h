@@ -12,6 +12,7 @@
 #include <Adafruit_MCP4728.h>
 #include <Adafruit_MCP23X17.h>
 #include "SerialBackend.h"
+#include <math.h>
 
 #define MultiplexTC 0x71
 #define MultiplexIO 0x70
@@ -104,6 +105,24 @@ public:
   float DAC[4];
   float ArduinoPin[8];
 
+  float V_WCF, V_WCP, V_LF, V_LP;
+  float I_WCF, I_WCP, I_LF, I_LP;
+
+  float ovenSetpoint;
+
+  // Water cooling PID variables
+  float wtcoolSetpoint = NAN;
+  float kp_wtcool = 1.0;
+  float kd_wtcool = 0.0;
+  float ki_wtcool = 0.0;
+  float lastErr_wtcool = 0.0;
+  float errSum_wtcool = 0.0;
+
+  // Magnet PID variables
+  float magnetTopSetpoint = 30.0;
+  float magnetBottomSetpoint = 30.0;
+  float ErrorThreshold = 2.0; // Max allowed difference between TC1 and TC2/TC3 and TC4
+
   int TTL_OUT1;
   int TTL_OUT2;
   int TTL_IN1;
@@ -128,7 +147,7 @@ public:
 
   void setDAC(uint8_t channel, uint16_t value);
   void USART0_PrintData();
-  void communicationSCIPI(SerialBackend& io, int serialNum = 0);
+  bool communicationSCIPI(SerialBackend& io, int serialNum = 0);
   void sendReply(const String& msg, SerialBackend& io);
   void mockData();  // Remplit les tableaux avec des données fictives
   void updateTTL();
@@ -136,8 +155,17 @@ public:
   void ReadSHT31();
   void ReadMPL115A2();
   void ReadMCP9600s();
+  void ReadCurrent();
+
+  void pidOven(bool connected);
+  void pidWaterCooling(bool connected);
+  void pidTopMagnet();
+  void pidBottomMagnet();
 
 private:
+  unsigned long lastPidMs = 0;
+  const unsigned long pidPeriodMs = 100;  // 100 ms
+
   Adafruit_SHT31 sht31 = Adafruit_SHT31();
   Adafruit_MPL115A2 mpl = Adafruit_MPL115A2();
   Adafruit_MCP9600 mcp[TCChannels];

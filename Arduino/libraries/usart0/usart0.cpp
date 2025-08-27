@@ -5,7 +5,7 @@
 
 
 
-#define RX_BUFFER_SIZE 2048 // puissance de 2 obligatoire pour le masque
+#define RX_BUFFER_SIZE 1024 // puissance de 2 obligatoire pour le masque
 #define RX_MASK (RX_BUFFER_SIZE - 1)
 char line[RX_BUFFER_SIZE];
 volatile char rxBuffer[RX_BUFFER_SIZE];

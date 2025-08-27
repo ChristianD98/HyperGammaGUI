@@ -16,8 +16,10 @@ void setup() {
 void loop() {
   //gamma.mockData();
   gamma.readAll();
-  gamma.communicationSCIPI(SERIAL_USART0);
+  bool connected = gamma.communicationSCIPI(SERIAL_USART0);
   gamma.updateTTL();
-  //gamma.USART0_PrintData();
-  //delay(100);
+  gamma.pidOven(connected);
+  gamma.pidWaterCooling(connected);
+  gamma.pidTopMagnet();
+  gamma.pidBottomMagnet();
 }

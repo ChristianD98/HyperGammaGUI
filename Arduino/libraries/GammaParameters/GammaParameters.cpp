@@ -49,6 +49,7 @@ void GammaParameters::readAll() {
   ReadMPL115A2();
   ReadSHT31();
   ReadMCP9600s();
+  ReadCurrent();
 }
 
 void GammaParameters::InitSHT31() {
@@ -182,6 +183,17 @@ void GammaParameters::WriteMCP23017IO(int pin, int state) {
   mcpGPIO.digitalWrite(pin, state);
 }
 
+void GammaParameters::ReadCurrent() {
+  V_WCF = 5.0 * analogRead(20) / 4095.0;
+  I_WCF = 10 * V_WCF - 25;
+  V_WCP = 5.0 * analogRead(21) / 4095.0;
+  I_WCP = 10 * V_WCP - 25;
+  V_LF = 5.0 * analogRead(22) / 4095.0;
+  I_LF = 10 * V_LF - 25;
+  V_LP = 5.0 * analogRead(23) / 4095.0;
+  I_LP = 10 * V_LP - 25;
+}
+
 void GammaParameters::USART0_PrintData() {
   USART0_sendString("Temperature: ");
   USART0_sendFloat(temperature, 6, 2);
@@ -211,10 +223,14 @@ void GammaParameters::USART0_PrintData() {
   
 }
 
-void GammaParameters::communicationSCIPI(SerialBackend& io, int serialNum) {
+bool GammaParameters::communicationSCIPI(SerialBackend& io, int serialNum) {
     static String buffer;
     int16_t c;
+    bool received = false;  // <-- pour suivre si on reçoit quelque chose
+
     while ((c = io.readChar()) >= 0) {
+        received = true;  // on a lu au moins un caractère
+
         if (c == '\n' || c == '\r') {
             if (buffer.length() > 0) {
                 buffer.trim();
@@ -226,6 +242,7 @@ void GammaParameters::communicationSCIPI(SerialBackend& io, int serialNum) {
             buffer += (char)c;
         }
     }
+    return received;
 }
 
 void GammaParameters::splitAndExecuteCommands(const String& fullCommand, SerialBackend& io, int serialNum) {
@@ -301,6 +318,8 @@ void GammaParameters::handleLaserCommand(String cmd, SerialBackend& io, int seri
   // ----- GET COMMANDS -----
   if (cmd == "FAN?") sendReply(String(DAC[1]), io);
   else if (cmd == "PELT?") sendReply(String(DAC[0]), io);
+  else if (cmd == "IFAN?") sendReply(String(I_LF), io);
+  else if (cmd == "IPELT?") sendReply(String(I_LP), io);
   else if (cmd == "TC1?") sendReply(String(ArduinoPin[7]), io);
 
   // ----- SET COMMANDS -----
@@ -343,7 +362,7 @@ void GammaParameters::handleOvenCommand(String cmd, SerialBackend& io, int seria
   // SET COMMANDS (en retirant les 4 premiers caractères, ex. "HTP 1" → value = substring(4))
   else if (cmd.startsWith("HTP ")) WriteMCP23017IO(0, cmd.substring(4).toInt()); // GPIO0 (HEATER PUMP)
   else if (cmd.startsWith("HT ")) WriteMCP23017IO(1, cmd.substring(3).toInt()); // GPIO1 (HEATER)
-  //else if (cmd.startsWith("TC1 ")) TC[8] = cmd.substring(4).toFloat();
+  else if (cmd.startsWith("TC1 ")) ovenSetpoint = cmd.substring(4).toFloat(); //TC[8] = cmd.substring(4).toFloat();
 
   // UNKNOWN
   else sendReply("ERR,Unknown OVEN command: " + cmd, io);
@@ -359,10 +378,11 @@ void GammaParameters::handleWatercoolingCommand(String cmd, SerialBackend& io, i
   else if (cmd == "TC2?") sendReply(String(TC[14]), io);
   else if (cmd == "PELT?") sendReply(String(DAC[3]), io);
   else if (cmd == "FAN?") sendReply(String(DAC[2]), io);
+  else if (cmd == "IPELT?") sendReply(String(V_WCP), io);
+  else if (cmd == "IFAN?") sendReply(String(V_WCF), io);
 
   // SET COMMANDS
-  //else if (cmd.startsWith("TC1 ")) TC[13] = cmd.substring(4).toFloat();
-  //else if (cmd.startsWith("TC2 ")) TC[14] = cmd.substring(4).toFloat();
+  else if (cmd.startsWith("TC1 ")) wtcoolSetpoint = cmd.substring(4).toFloat();
   else if (cmd.startsWith("PELT ")) setDAC(MCP4728_CHANNEL_D, cmd.substring(5).toInt());
   else if (cmd.startsWith("FAN ")) setDAC(MCP4728_CHANNEL_C, cmd.substring(4).toInt());
 
@@ -376,18 +396,20 @@ void GammaParameters::handleMagnetCommand(String cmd, SerialBackend& io, int ser
   cmd.toUpperCase();
 
   // GET COMMANDS
-  if (cmd == "HT?") sendReply(String(ReadMCP23017IO(8)), io);
+  if (cmd == "HT1?") sendReply(String(ReadMCP23017IO(8)), io);
+  else if (cmd == "HT2?") sendReply(String(ReadMCP23017IO(9)), io);
   else if (cmd == "TC1?") sendReply(String(TC[9]), io);
   else if (cmd == "TC2?") sendReply(String(TC[10]), io);
   else if (cmd == "TC3?") sendReply(String(TC[11]), io);
   else if (cmd == "TC4?") sendReply(String(TC[12]), io);
 
   // SET COMMANDS
-  else if (cmd.startsWith("HT ")) WriteMCP23017IO(8, cmd.substring(3).toInt());
-  //else if (cmd.startsWith("TC1 ")) TC[9] = cmd.substring(4).toFloat();
-  //else if (cmd.startsWith("TC2 ")) TC[10] = cmd.substring(4).toFloat();
-  //else if (cmd.startsWith("TC3 ")) TC[11] = cmd.substring(4).toFloat();
-  //else if (cmd.startsWith("TC4 ")) TC[12] = cmd.substring(4).toFloat();
+  else if (cmd.startsWith("HT1 ")) WriteMCP23017IO(8, cmd.substring(4).toInt());
+  else if (cmd.startsWith("HT2 ")) WriteMCP23017IO(9, cmd.substring(4).toInt());
+  else if (cmd.startsWith("TC1 ")) magnetTopSetpoint = cmd.substring(4).toFloat();
+  else if (cmd.startsWith("TC2 ")) magnetTopSetpoint = cmd.substring(4).toFloat();
+  else if (cmd.startsWith("TC3 ")) magnetBottomSetpoint = cmd.substring(4).toFloat();
+  else if (cmd.startsWith("TC4 ")) magnetBottomSetpoint = cmd.substring(4).toFloat();
 
   // UNKNOWN
   else sendReply("ERR,Unknown MGNT command: " + cmd, io);
@@ -485,3 +507,84 @@ void GammaParameters::mockData() {
     DAC[i] = 20 + i * 100;
   }
 }
+
+// ######################################################## PID OVEN ##########################################################
+void GammaParameters::pidOven(bool connected) {
+  if (!connected) {
+    WriteMCP23017IO(1, 0); // Turn off heater
+    return;
+  }
+  unsigned long now = millis();
+  if ((now - lastPidMs) >= pidPeriodMs) {
+    lastPidMs += pidPeriodMs;
+    ReadMCP9600s();
+    if (TC[8] < ovenSetpoint) {
+      WriteMCP23017IO(1, 1); // Turn on heater
+    } else {
+      WriteMCP23017IO(1, 0); // Turn off heater
+    }
+  }
+}
+// ################################################### PID WATER COOLING ######################################################
+void GammaParameters::pidWaterCooling(bool connected) {
+  if (isnan(wtcoolSetpoint)){
+    setDAC(MCP4728_CHANNEL_D, 0);
+    return;
+  }
+  if (!connected) {
+    setDAC(MCP4728_CHANNEL_D, 0);
+    return;
+  }
+
+  unsigned long now = millis();
+  if ((now - lastPidMs) >= pidPeriodMs) {
+    lastPidMs += pidPeriodMs;
+    float dt = pidPeriodMs * 0.001f;
+    ReadMCP9600s();
+    float err = TC[13] - wtcoolSetpoint;
+    float cmd = kp_wtcool * err + kd_wtcool * (err - lastErr_wtcool)/dt + ki_wtcool * errSum_wtcool * dt;
+    lastErr_wtcool = err;
+    errSum_wtcool += err;
+
+    if (cmd > 4095) cmd = 4095;
+    if (cmd < 0) cmd = 0;
+
+    setDAC(MCP4728_CHANNEL_D, (uint16_t)cmd);
+  }
+}
+
+// ####################################################### PID MAGNET #######################################################
+void GammaParameters::pidTopMagnet() {
+  unsigned long now = millis();
+  if ((now - lastPidMs) >= pidPeriodMs) {
+    lastPidMs += pidPeriodMs;
+    ReadMCP9600s();
+    if ((TC[9] - TC[10]) > ErrorThreshold) {
+      WriteMCP23017IO(8, 0);  // Turn off heater
+      return;
+    }
+    if (TC[9] < magnetTopSetpoint) {
+      WriteMCP23017IO(8, 1); // Turn on heater
+    } else {
+      WriteMCP23017IO(8, 0); // Turn off heater
+    }
+  }
+}
+
+void GammaParameters::pidBottomMagnet() {
+  unsigned long now = millis();
+  if ((now - lastPidMs) >= pidPeriodMs) {
+    lastPidMs += pidPeriodMs;
+    ReadMCP9600s();
+    if ((TC[11] - TC[12]) > ErrorThreshold) {
+      WriteMCP23017IO(8, 0);  // Turn off heater
+      return;
+    }
+    if (TC[11] < magnetTopSetpoint) {
+      WriteMCP23017IO(9, 1); // Turn on heater
+    } else {
+      WriteMCP23017IO(9, 0); // Turn off heater
+    }
+  }
+}
+
