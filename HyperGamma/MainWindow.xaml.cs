@@ -840,6 +840,23 @@ namespace HyperGamma
             {
                 arduinoConnectedStatus.IsOn = true;
 
+                float VPeltier_L = (5 * gammaCOMMS.data["LAS:PELT?"] / 4095);
+                float IPeltier_L = gammaCOMMS.data["LAS:IPELT?"];
+                float IFan_L = gammaCOMMS.data["LAS:IFAN?"];
+                VReadPeltier_L.Text = VPeltier_L.ToString("F2");
+                IReadPeltier_L.Text = IPeltier_L.ToString("F2");
+                PReadPeltier_L.Text = (VPeltier_L * IPeltier_L).ToString("F2");
+                IReadFan_L.Text = IFan_L.ToString("F2");
+
+
+                float VPeltier_WC = (5 * gammaCOMMS.data["WTCOOL:PELT?"] / 4095);
+                float IPeltier_WC = gammaCOMMS.data["WTCOOL:IPELT?"];
+                float IFan_WC = gammaCOMMS.data["WTCOOL:IFAN?"];
+                VReadPeltier_WC.Text = VPeltier_WC.ToString("F2");
+                IReadPeltier_WC.Text = IPeltier_WC.ToString("F2");
+                PReadPeltier_WC.Text = (VPeltier_WC * IPeltier_WC).ToString("F2");
+                IReadFan_WC.Text = IFan_WC.ToString("F2");
+
                 // Check if the laser fan is active
                 if (gammaCOMMS.data["LAS:FAN?"] == 1)
                 {
@@ -1014,11 +1031,12 @@ namespace HyperGamma
                         {
 
                             values.Add(new ObservablePoint(graphTimer, float.Parse(ldx36000.RB_laserPower)));
-                            PReadLaser.Text = ldx36000.RB_laserPower;
                         }
                     }
                 }
             }
+
+
             // TEMPERATURE LASER GRAPH
             if (TemperatureGraph.Series.Count > 0)
             {

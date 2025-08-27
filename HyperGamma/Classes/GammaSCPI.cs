@@ -25,6 +25,8 @@ namespace HyperGamma.Classes
         string fullMessage =
                 "LAS:FAN?;" +
                 "LAS:PELT?;" +
+                "LAS:IFAN?;" +
+                "LAS:IPELT?;" +
                 "LAS:TC1?;" +
                 "MONITOR:TC1?;" +
                 "MONITOR:TC2?;" +
@@ -41,7 +43,10 @@ namespace HyperGamma.Classes
                 "WTCOOL:TC2?;" +
                 "WTCOOL:PELT?;" +
                 "WTCOOL:FAN?;" +
-                "MGNT:HT?;" +
+                "WTCOOL:IPELT?;" +
+                "WTCOOL:IFAN?;" +
+                "MGNT:HT1?;" +
+                "MGNT:HT2?;" +
                 "MGNT:TC1?;" +
                 "MGNT:TC2?;" +
                 "MGNT:TC3?;" +
@@ -59,7 +64,7 @@ namespace HyperGamma.Classes
 
         public Dictionary<string, float> data = new Dictionary<string, float>();
         private string _tempCommand = null;
-        private const int ExpectedKeyCount = 33;
+        private const int ExpectedKeyCount = 38;
 
 
         public void Init(string portName, int baudRate = 115200)

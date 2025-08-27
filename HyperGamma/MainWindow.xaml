@@ -60,7 +60,7 @@
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="370"/>
-                                            <RowDefinition Height="230"/>
+                                            <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
 
@@ -236,13 +236,16 @@
                                                     <RowDefinition Height="35"/>
                                                     <RowDefinition Height="35"/>
                                                     <RowDefinition Height="35"/>
+                                                    <RowDefinition Height="35"/>
+                                                    <RowDefinition Height="35"/>
+                                                    <RowDefinition Height="35"/>
                                                 </Grid.RowDefinitions>
 
                                                 <!-- Get Laser Current-->
                                                 <Grid HorizontalAlignment="Center" Grid.Row="0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="85"/>
-                                                        <ColumnDefinition Width="50"/>
+                                                        <ColumnDefinition Width="60"/>
                                                         <ColumnDefinition Width="30"/>
                                                     </Grid.ColumnDefinitions>
 
@@ -255,28 +258,79 @@
                                                     <TextBlock Text="A" FontSize ="18" Padding="5" Foreground="{StaticResource myYellow}" Grid.Column="2"/>
                                                 </Grid>
 
-                                                <!-- Get Laser Power -->
+                                                <!-- Get Fan Current -->
                                                 <Grid HorizontalAlignment="Center" Grid.Row="1">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="85"/>
-                                                        <ColumnDefinition Width="50"/>
+                                                        <ColumnDefinition Width="60"/>
+                                                        <ColumnDefinition Width="30"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Foreground="{StaticResource myYellow}" HorizontalAlignment="Right" Grid.Column="0">
+                                                        <Run Text="I" FontSize="18"/>
+                                                        <Run Text="Fan" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="=" FontSize="18"/>
+                                                    </TextBlock>
+                                                    <TextBlock x:Name="IReadFan_L" Text="0.0" FontSize="18" Foreground="{StaticResource myYellow}" Grid.Column="1"/>
+                                                    <TextBlock Text="A" FontSize ="18" Padding="5" Foreground="{StaticResource myYellow}" Grid.Column="2"/>
+                                                </Grid>
+
+                                                <!-- Get Peltier Current -->
+                                                <Grid HorizontalAlignment="Center" Grid.Row="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="85"/>
+                                                        <ColumnDefinition Width="60"/>
+                                                        <ColumnDefinition Width="30"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Foreground="{StaticResource myYellow}" HorizontalAlignment="Right" Grid.Column="0">
+                                                        <Run Text="I" FontSize="18"/>
+                                                        <Run Text="peltier" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="=" FontSize="18"/>
+                                                    </TextBlock>
+                                                    <TextBlock x:Name="IReadPeltier_L" Text="0.0" FontSize="18" Foreground="{StaticResource myYellow}" Grid.Column="1"/>
+                                                    <TextBlock Text="A" FontSize ="18" Padding="5" Foreground="{StaticResource myYellow}" Grid.Column="2"/>
+                                                </Grid>
+
+                                                <!-- Get Peltier Voltage -->
+                                                <Grid HorizontalAlignment="Center" Grid.Row="3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="85"/>
+                                                        <ColumnDefinition Width="60"/>
                                                         <ColumnDefinition Width="30"/>
                                                     </Grid.ColumnDefinitions>
 
                                                     <TextBlock Foreground="{StaticResource myGreen}" HorizontalAlignment="Right" Grid.Column="0">
-                                                        <Run Text="P" FontSize="18"/>
-                                                        <Run Text="laser" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="V" FontSize="18"/>
+                                                        <Run Text="peltier" BaselineAlignment="Subscript" FontSize="14"/>
                                                         <Run Text="=" FontSize="18"/>
                                                     </TextBlock>
-                                                    <TextBlock x:Name="PReadLaser" Text="0.0" FontSize="18" Foreground="{StaticResource myGreen}" Grid.Column="1"/>
-                                                    <TextBlock Text="W" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="2"/>
+                                                    <TextBlock x:Name="VReadPeltier_L" Text="0.0" FontSize="18" Foreground="{StaticResource myGreen}" Grid.Column="1"/>
+                                                    <TextBlock Text="V" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="2"/>
+                                                </Grid>
+
+                                                <!-- Get Peltier Power -->
+                                                <Grid HorizontalAlignment="Center" Grid.Row="4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="85"/>
+                                                        <ColumnDefinition Width="60"/>
+                                                        <ColumnDefinition Width="30"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Foreground="{StaticResource myRed}" HorizontalAlignment="Right" Grid.Column="0">
+                                                        <Run Text="P" FontSize="18"/>
+                                                        <Run Text="peltier" BaselineAlignment="Subscript" FontSize="14"/>
+                                                        <Run Text="=" FontSize="18"/>
+                                                    </TextBlock>
+                                                    <TextBlock x:Name="PReadPeltier_L" Text="0.0" FontSize="18" Foreground="{StaticResource myRed}" Grid.Column="1"/>
+                                                    <TextBlock Text="W" FontSize ="18" Padding="5" Foreground="{StaticResource myRed}" Grid.Column="2"/>
                                                 </Grid>
 
                                                 <!-- Get Laser Temperature (Thorlabs) -->
-                                                <Grid HorizontalAlignment="Center" Grid.Row="2">
+                                                <Grid HorizontalAlignment="Center" Grid.Row="5">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="85"/>
-                                                        <ColumnDefinition Width="50"/>
+                                                        <ColumnDefinition Width="60"/>
                                                         <ColumnDefinition Width="30"/>
                                                     </Grid.ColumnDefinitions>
 
@@ -291,10 +345,10 @@
                                                 </Grid>
 
                                                 <!-- Get Laser Temperature (TC) -->
-                                                <Grid HorizontalAlignment="Center" Grid.Row="3">
+                                                <Grid HorizontalAlignment="Center" Grid.Row="6">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="85"/>
-                                                        <ColumnDefinition Width="50"/>
+                                                        <ColumnDefinition Width="60"/>
                                                         <ColumnDefinition Width="30"/>
                                                     </Grid.ColumnDefinitions>
 
@@ -758,7 +812,7 @@
                                     <Grid Grid.Column="0">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="170"/>
-                                            <RowDefinition Height="120"/>
+                                            <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
                                         <Border BorderBrush="#1E1E1E" BorderThickness="2" Margin="2" Grid.Row="0"/>
@@ -848,13 +902,16 @@
                                         <Grid Grid.Row="1">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="40"/>
-                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
 
                                             <TextBlock Text="Readbacks" FontWeight="Bold" Grid.Row="0"/>
 
                                             <Grid Grid.Row="1" Margin="0,0,0,10" VerticalAlignment="Center">
                                                 <Grid.RowDefinitions>
+                                                    <RowDefinition Height="35"/>
+                                                    <RowDefinition Height="35"/>
+                                                    <RowDefinition Height="35"/>
                                                     <RowDefinition Height="35"/>
                                                     <RowDefinition Height="35"/>
                                                 </Grid.RowDefinitions>
@@ -877,7 +934,7 @@
                                                     <TextBlock Text="°C" FontSize ="18" Padding="5" Foreground="{StaticResource myBlue}" Grid.Column="3"/>
                                                 </Grid>
 
-                                                <!-- Get Peltier Power -->
+                                                <!-- Get Fan Current -->
                                                 <Grid HorizontalAlignment="Center"  Grid.Row="1">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="60"/>
@@ -886,13 +943,67 @@
                                                         <ColumnDefinition Width="20"/>
                                                     </Grid.ColumnDefinitions>
 
+                                                    <TextBlock Foreground="{StaticResource myYellow}" Grid.Column="0">
+                                                        <Run Text="I" FontSize="18"/>
+                                                        <Run Text="Fan" BaselineAlignment="Subscript" FontSize="14"/>
+                                                    </TextBlock>
+                                                    <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myYellow}" Grid.Column="1"/>
+                                                    <TextBlock x:Name="IReadFan_WC" Text="0.0" FontSize="18" Foreground="{StaticResource myYellow}" Grid.Column="2"/>
+                                                    <TextBlock Text="A" FontSize ="18" Padding="5" Foreground="{StaticResource myYellow}" Grid.Column="3"/>
+                                                </Grid>
+
+                                                <!-- Get Peltier Current -->
+                                                <Grid HorizontalAlignment="Center"  Grid.Row="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="60"/>
+                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="20"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Foreground="{StaticResource myYellow}" Grid.Column="0">
+                                                        <Run Text="I" FontSize="18"/>
+                                                        <Run Text="peltier" BaselineAlignment="Subscript" FontSize="14"/>
+                                                    </TextBlock>
+                                                    <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myYellow}" Grid.Column="1"/>
+                                                    <TextBlock x:Name="IReadPeltier_WC" Text="0.0" FontSize="18" Foreground="{StaticResource myYellow}" Grid.Column="2"/>
+                                                    <TextBlock Text="A" FontSize ="18" Padding="5" Foreground="{StaticResource myYellow}" Grid.Column="3"/>
+                                                </Grid>
+                                                
+                                                <!-- Get Peltier Voltage -->
+                                                <Grid HorizontalAlignment="Center"  Grid.Row="3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="60"/>
+                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="20"/>
+                                                    </Grid.ColumnDefinitions>
+
                                                     <TextBlock Foreground="{StaticResource myGreen}" Grid.Column="0">
-                                                        <Run Text="P" FontSize="18"/>
+                                                        <Run Text="V" FontSize="18"/>
                                                         <Run Text="peltier" BaselineAlignment="Subscript" FontSize="14"/>
                                                     </TextBlock>
                                                     <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myGreen}" Grid.Column="1"/>
-                                                    <TextBlock x:Name="TReadPeltier" Text="0.0" FontSize="18" Foreground="{StaticResource myGreen}" Grid.Column="2"/>
-                                                    <TextBlock Text="W" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="3"/>
+                                                    <TextBlock x:Name="VReadPeltier_WC" Text="0.0" FontSize="18" Foreground="{StaticResource myGreen}" Grid.Column="2"/>
+                                                    <TextBlock Text="V" FontSize ="18" Padding="5" Foreground="{StaticResource myGreen}" Grid.Column="3"/>
+                                                </Grid>
+
+                                                <!-- Get Peltier Power -->
+                                                <Grid HorizontalAlignment="Center"  Grid.Row="4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="60"/>
+                                                        <ColumnDefinition Width="20"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="20"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Foreground="{StaticResource myRed}" Grid.Column="0">
+                                                        <Run Text="P" FontSize="18"/>
+                                                        <Run Text="peltier" BaselineAlignment="Subscript" FontSize="14"/>
+                                                    </TextBlock>
+                                                    <TextBlock Text=" = " FontSize ="18" Foreground="{StaticResource myRed}" Grid.Column="1"/>
+                                                    <TextBlock x:Name="PReadPeltier_WC" Text="0.0" FontSize="18" Foreground="{StaticResource myRed}" Grid.Column="2"/>
+                                                    <TextBlock Text="W" FontSize ="18" Padding="5" Foreground="{StaticResource myRed}" Grid.Column="3"/>
                                                 </Grid>
                                             </Grid>
                                         </Grid>
