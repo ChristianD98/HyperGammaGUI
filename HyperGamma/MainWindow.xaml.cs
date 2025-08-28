@@ -730,7 +730,7 @@ namespace HyperGamma
                 Title = title + "\n ",
                 FontSize = 14,
                 MinValue = 0,
-                MaxValue = 100,
+                MaxValue = 200,
                 FontFamily = new FontFamily("Segoe UI"),
                 Foreground = textColorBrush,
                 Separator = new LiveCharts.Wpf.Separator { StrokeThickness = 0 }
@@ -858,7 +858,7 @@ namespace HyperGamma
                 IReadFan_WC.Text = IFan_WC.ToString("F2");
 
                 // Check if the laser fan is active
-                if (gammaCOMMS.data["LAS:FAN?"] == 1)
+                if (gammaCOMMS.data["LAS:FAN?"] == 4095)
                 {
                     isLaserCoolingOn = true;
                     LaserCoolingButton.Content = "ON";
@@ -919,7 +919,7 @@ namespace HyperGamma
                 }
 
                 // Check if the Water Fan is active
-                if (gammaCOMMS.data["WTCOOL:FAN?"] == 1)
+                if (gammaCOMMS.data["WTCOOL:FAN?"] == 4095)
                 {
                     isWaterFanOn = true;
                     WaterFanButton.Content = "ON";
@@ -1062,8 +1062,8 @@ namespace HyperGamma
                     {
                         if (gammaCOMMS.Connected)
                         {
-                            values.Add(new ObservablePoint(graphTimer, gammaCOMMS.data["LAS:TC1?"]));
-                            TReadLaserTC.Text = gammaCOMMS.data["LAS:TC1?"].ToString("F1");
+                            values.Add(new ObservablePoint(graphTimer, gammaCOMMS.data["LAS:PT100?"]));
+                            TReadLaserTC.Text = gammaCOMMS.data["LAS:PT100?"].ToString("F1");
                         }
                     }
                 }
@@ -1276,7 +1276,7 @@ namespace HyperGamma
                     dataLogger.LogData("Power Laser (W)", float.Parse(ldx36000.RB_laserPower));
                     dataLogger.LogData("T (ThorLabs) Laser (°C)", float.Parse(ldx36000.RB_laserTemperature));
                 }
-                dataLogger.LogData("T (TC) Laser (°C)", gammaCOMMS.data["LAS:TC1?"]);
+                dataLogger.LogData("T (TC) Laser (°C)", gammaCOMMS.data["LAS:PT100?"]);
                 dataLogger.LogData($"{TCLabels["TC1"]} (°C)", gammaCOMMS.data["MONITOR:TC1?"]);
                 dataLogger.LogData($"{TCLabels["TC2"]} (°C)", gammaCOMMS.data["MONITOR:TC2?"]);
                 dataLogger.LogData($"{TCLabels["TC3"]} (°C)", gammaCOMMS.data["MONITOR:TC3?"]);
@@ -1406,11 +1406,11 @@ namespace HyperGamma
             {
                 if (!isLaserCoolingOn)
                 {
-                    gammaCOMMS.AddCmd("LAS:FAN 1;");
+                    gammaCOMMS.AddCmd("LAS:FAN 4095;LAS:PELT 4095");
                 }
                 else
                 {
-                    gammaCOMMS.AddCmd("LAS:FAN 0;");
+                    gammaCOMMS.AddCmd("LAS:FAN 0;LAS:PELT 0");
                     ldx36000.QueueCommand("LAS:OUT 0");
                 }
             }
@@ -1700,7 +1700,7 @@ namespace HyperGamma
             {
                 if (!isWaterFanOn)
                 {
-                    gammaCOMMS.AddCmd("WTCOOL:FAN 1");
+                    gammaCOMMS.AddCmd("WTCOOL:FAN 4095");
                 }
                 else
                 {
@@ -1858,7 +1858,7 @@ namespace HyperGamma
             {
                 if (float.TryParse(ovenTempTextBox.Text, out float newOvenTemp))
                 {
-                    if (newOvenTemp >= 0 && newOvenTemp <= 100)
+                    if (newOvenTemp >= 0 && newOvenTemp <= 180)
                     {
                         ovenSlider.Value = newOvenTemp;
                         newOvenTempSetPoint = newOvenTemp;
@@ -1870,7 +1870,7 @@ namespace HyperGamma
                     else
                     {
                         MessageBox.Show(
-                            "The oven temperature must be between 0 and 100 °C.",
+                            "The oven temperature must be between 0 and 180 °C.",
                             "Invalid value",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);
@@ -1887,7 +1887,7 @@ namespace HyperGamma
             {
                 if (float.TryParse(waterTempTextBox.Text, out float newWaterTemp))
                 {
-                    if (newWaterTemp >= 0 && newWaterTemp <= 100)
+                    if (newWaterTemp >= 0 && newWaterTemp <= 180)
                     {
                         waterSlider.Value = newWaterTemp;
                         newWaterTempSetPoint = newWaterTemp;
@@ -1899,7 +1899,7 @@ namespace HyperGamma
                     else
                     {
                         MessageBox.Show(
-                            "The water cooling temperature must be between 0 and 100 °C.",
+                            "The water cooling temperature must be between 0 and 180 °C.",
                             "Invalid value",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);
@@ -1916,7 +1916,7 @@ namespace HyperGamma
             {
                 if (float.TryParse(polesTempTextBox.Text, out float newPolesTemp))
                 {
-                    if (newPolesTemp >= 0 && newPolesTemp <= 100)
+                    if (newPolesTemp >= 0 && newPolesTemp <= 45)
                     {
                         polesSlider.Value = newPolesTemp;
                         newPolesTempSetPoint = newPolesTemp;
@@ -1928,7 +1928,7 @@ namespace HyperGamma
                     else
                     {
                         MessageBox.Show(
-                            "The water cooling temperature must be between 0 and 100 °C.",
+                            "The water cooling temperature must be between 0 and 45 °C.",
                             "Invalid value",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);
@@ -1945,7 +1945,7 @@ namespace HyperGamma
             {
                 if (float.TryParse(shimGradTempTextBox.Text, out float newShimGradTemp))
                 {
-                    if (newShimGradTemp >= 0 && newShimGradTemp <= 100)
+                    if (newShimGradTemp >= 0 && newShimGradTemp <= 45)
                     {
                         shimGradSlider.Value = newShimGradTemp;
                         newShimTempSetPoint = newShimGradTemp;
@@ -1957,7 +1957,7 @@ namespace HyperGamma
                     else
                     {
                         MessageBox.Show(
-                            "The water cooling temperature must be between 0 and 100 °C.",
+                            "The water cooling temperature must be between 0 and 45 °C.",
                             "Invalid value",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);

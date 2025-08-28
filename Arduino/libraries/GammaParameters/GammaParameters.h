@@ -178,6 +178,7 @@ private:
   void MultiplexerSelect(uint8_t addr, uint8_t i);
   void MultiplexerDeselect(uint8_t addr);
 
+  void InitATMEGA4809();
   void InitSHT31();
   
 

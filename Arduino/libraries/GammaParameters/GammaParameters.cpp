@@ -26,11 +26,8 @@ void GammaParameters::begin() {
   Wire.begin();
   //Wire.setClock(400000);
   delay(50);
-  PORTF.DIRSET = PIN4_bm;  // PF4 as output
-  PORTF.OUTSET = PIN4_bm;  // PF4 low
- 
-  PORTA.DIRSET = PIN1_bm;  // PA1 as output
-  PORTA.OUTSET = PIN1_bm;  // PA1 low
+
+  InitATMEGA4809();
   InitMPL115A2();
   InitSHT31();
   InitMCP9600s();
@@ -135,6 +132,31 @@ void GammaParameters::InitMCP23017() {
     
     SERIAL_USART0.sendString("Couldn't find MCP23017 sensor.");
   }
+}
+
+void GammaParameters::InitATMEGA4809() {
+  
+
+  PORTF.DIRSET = PIN4_bm; // PF4 as output 
+  PORTF.OUTSET = PIN4_bm; // PF4 low 
+  PORTA.DIRSET = PIN1_bm; // PA1 as output 
+  PORTA.OUTSET = PIN1_bm; // PA1 low
+
+  // Arduino pin 20 → PA6
+  PORTA.DIRCLR = PIN6_bm;  // PA6 as input
+
+  // Arduino pin 21 → PA7
+  PORTA.DIRCLR = PIN7_bm;  // PA7 as input
+
+  // Arduino pin 22 → PB0
+  PORTB.DIRCLR = PIN0_bm;  // PB0 as input
+
+  // Arduino pin 23 → PB1
+  PORTB.DIRCLR = PIN1_bm;  // PB1 as input
+
+  // Arduino pin 33 → PC1
+  PORTC.DIRCLR = PIN1_bm;  // PC1 as input  
+  
 }
 
 
@@ -315,12 +337,16 @@ void GammaParameters::handleLaserCommand(String cmd, SerialBackend& io, int seri
   cmd.trim();
   cmd.toUpperCase();
 
+  uint16_t value = analogRead(33);
+  float voltage = (value / 1024.0) * 5.0;
   // ----- GET COMMANDS -----
   if (cmd == "FAN?") sendReply(String(DAC[1]), io);
   else if (cmd == "PELT?") sendReply(String(DAC[0]), io);
   else if (cmd == "IFAN?") sendReply(String(I_LF), io);
   else if (cmd == "IPELT?") sendReply(String(I_LP), io);
-  else if (cmd == "TC1?") sendReply(String(ArduinoPin[7]), io);
+  //else if (cmd == "PT100?") sendReply(String(analogRead(33)), io);
+  else if (cmd == "PT100?") sendReply(String(voltage), io);
+
 
   // ----- SET COMMANDS -----
   else if (cmd.startsWith("FAN ")) setDAC(MCP4728_CHANNEL_B, cmd.substring(4).toInt());
@@ -423,8 +449,8 @@ void GammaParameters::handleTTLCommand(String cmd, SerialBackend& io, int serial
   type.trim(); sub.trim(); type.toUpperCase(); sub.toUpperCase();
 
   // GET COMMANDS
-  if (type == "OUT1?") sendReply(String(digitalRead(21)), io);
-  else if (type == "OUT2?") sendReply(String(digitalRead(14)), io);
+  if (type == "OUT1?") sendReply(String(digitalRead(21)), io); // correct this - change to output
+  else if (type == "OUT2?") sendReply(String(digitalRead(14)), io);// correct this - change to output
   else if (type == "IN1?")  sendReply(String(digitalRead(22)), io);
   else if (type == "IN2?")  sendReply(String(digitalRead(30)), io);
   else if ((type == "OUT1") && (sub == "DELAY?")) sendReply(String(TTL_OUT1_delay), io);

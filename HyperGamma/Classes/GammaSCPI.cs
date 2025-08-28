@@ -27,7 +27,7 @@ namespace HyperGamma.Classes
                 "LAS:PELT?;" +
                 "LAS:IFAN?;" +
                 "LAS:IPELT?;" +
-                "LAS:TC1?;" +
+                "LAS:PT100?;" +
                 "MONITOR:TC1?;" +
                 "MONITOR:TC2?;" +
                 "MONITOR:TC3?;" +
